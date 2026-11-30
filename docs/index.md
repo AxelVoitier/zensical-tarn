@@ -37,19 +37,37 @@ Use [your own logo](how-to/add-project-logo.md),
 
 ## Install
 
-With Python 3.11 or newer and an active virtual environment, install
+Tarn requires Python 3.11 or newer. The development version documented here pins
+Zensical to 0.0.74, while the published
+[Tarn 1.0.0 release](https://pypi.org/project/zensical-tarn/1.0.0/) pins 0.0.73.
+Installing Tarn in an existing Zensical environment may change the installed
+Zensical version to match the release's pin.
+
+With an active virtual environment, install
 [Tarn from PyPI](https://pypi.org/project/zensical-tarn/):
 
 ```bash
 python -m pip install zensical-tarn
 ```
 
-The installation includes Tarn's pinned Zensical dependency. Select the theme
-with the name `tarn` in your project's configuration:
+For an existing Zensical site, change `name` in its existing `[project.theme]`
+table in `zensical.toml`:
 
 ```toml title="zensical.toml"
 [project.theme]
 name = "tarn"
 ```
 
-The [first-site tutorial](tutorials/first-site.md) covers installation and navigation configuration for a working site.
+Your explicit font, palette and feature settings still take precedence over
+Tarn's defaults. Review the
+[theme defaults](reference/configuration.md#zensical-defaults-supplied-by-tarn)
+if you want Tarn's default appearance and navigation. For existing template
+customisations, see [Local templates](reference/configuration.md#local-templates).
+
+You can keep your existing navigation structure. To use Tarn's styling without
+section dots or page badges, set `enabled = false` under `project.extra.tarn`.
+See [Decoration and credit switches](reference/configuration.md#decoration-and-credit-switches)
+for the independent controls.
+
+For a new site, follow the [first-site tutorial](tutorials/first-site.md) through
+installation and navigation configuration.

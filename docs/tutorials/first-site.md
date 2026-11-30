@@ -11,8 +11,10 @@ the folders you create to recognise the sections.
 
 ## Prerequisites
 
-You need Python 3.11 or later, a terminal, and a text editor. You also need an
-internet connection to install Tarn and its dependencies.
+You need Python 3.11 or later, a terminal, a text editor and an internet
+connection to install Tarn and its dependencies. The development version of Tarn
+documented here pins Zensical to 0.0.74, while the published
+[Tarn 1.0.0 release](https://pypi.org/project/zensical-tarn/1.0.0/) pins 0.0.73.
 
 ## 1. Install Zensical and Tarn
 
@@ -52,8 +54,7 @@ python -m pip install zensical-tarn
 zensical --version
 ```
 
-Installing Tarn also installs its pinned Zensical dependency. The final command
-prints the installed Zensical version.
+The final command prints the installed Zensical version.
 
 ## 2. Create the project
 

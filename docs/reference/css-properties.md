@@ -28,6 +28,28 @@ retain their primary or accent colours. The other Tarn properties below still
 apply, including inline code, admonitions and Diátaxis decoration.
 See [Configuration](configuration.md#palettes) for palette configuration.
 
+## Page background and text
+
+Tarn sets these Zensical properties alongside its own `--tarn-*` properties.
+Use them to adjust the ordinary page background and text, following the
+[scheme-selector guidance](#scheme-and-palette-scope) above and the stylesheet
+loading procedure in [Adjust a colour](../how-to/adjust-colours.md).
+
+| Property | Use |
+| --- | --- |
+| `--md-default-bg-color` | Background of Tarn's header, main region and page container |
+| `--md-default-fg-color` | General foreground colour, used explicitly for Tarn's main page heading and header text |
+| `--md-typeset-color` | Text colour applied by Zensical's `aside, body, input` rule |
+
+The general foreground and typeset colour receive separate literal values from
+the same design token. To change both, override both properties. Changing one
+does not automatically change the other.
+
+Footer, code, muted text and component colours have separate properties, so
+these three controls do not recolour every part of the site. Check the actual
+text/background contrast pairs affected by your changes, including components
+displayed against a new page background.
+
 ## Brand colours
 
 These properties supply the custom primary and accent mappings described above.
