@@ -1,12 +1,13 @@
 # Your first Tarn site
 
-In this tutorial you build a small documentation site with Tarn, organised in the
-four Diátaxis sections. Diátaxis groups documentation by what readers need to do:
-learn through a tutorial, complete a task, look up details, or understand a topic.
+Build a small documentation site with Tarn and preview it in your browser. Along
+the way, you will organise its pages into the four Diátaxis sections, which group
+documentation by the reader's need: learning through a tutorial, completing a
+task, looking up details, or understanding a topic.
 
-Your finished site will have a home page and four section pages. Each section
-will have a coloured dot in the navigation and a badge above its page title.
-You will see the result in your browser before you finish.
+Your finished site will have a home page and four section pages. Tarn will give
+each section a coloured navigation dot and a badge above its page title, using
+the folders you create to recognise the sections.
 
 ## Prerequisites
 
@@ -15,9 +16,9 @@ internet connection to install Tarn and its dependencies.
 
 ## 1. Install Zensical and Tarn
 
-First, create a directory for your site and enter it. Then create a virtual
-environment, which keeps this site's Python packages separate from other projects.
-Activate the environment before installing Tarn.
+Create a directory for your site and enter it, then create and activate a virtual
+environment. This keeps the site's Python packages separate from other projects.
+Use the commands for your platform:
 
 === "macOS / Linux"
 
@@ -39,9 +40,9 @@ Activate the environment before installing Tarn.
     .venv\Scripts\activate.bat
     ```
 
-Make sure that the reported Python version is at least 3.11. After activation,
-your terminal prompt usually starts with `(.venv)`. Keep this terminal open and
-use it for the remaining commands.
+Check that the first command reports Python 3.11 or later. Once the environment
+is active, your terminal prompt usually starts with `(.venv)`. Keep this terminal
+open for the remaining commands so they use the same environment.
 
 Install [Tarn from PyPI](https://pypi.org/project/zensical-tarn/) in the active environment.
 Run this from `my-docs` on either platform:
@@ -141,9 +142,8 @@ nav = [
 name = "tarn"
 ```
 
-The paths in `nav` are relative to `docs`. Tarn recognises the section folders
-used here and supplies their dots and badges. You do not need to configure those
-separately for this site.
+The paths in `nav` are relative to `docs`. Because Tarn recognises these section
+folders, this configuration is enough to give them their dots and badges.
 
 ## 4. Preview it
 
@@ -153,7 +153,7 @@ From `my-docs`, start the local preview:
 zensical serve
 ```
 
-Keep the command running. Open the local address printed in the terminal,
+While the command is running, open the local address printed in the terminal,
 normally <http://localhost:8000>. You will see the “My project” home page.
 
 On a wide screen, the four sections appear as tabs in the header. On a narrow
@@ -169,8 +169,9 @@ its page with the following table:
 
 Each section has a coloured dot in the navigation. Home has no automatic badge.
 
-In your editor, change the welcome paragraph in `docs/index.md` and save the file.
-Return to Home in your browser. The preview rebuilds and shows your changed text.
+To try the preview's automatic rebuild, change the welcome paragraph in
+`docs/index.md` and save the file. Return to Home in your browser to see your
+changed text.
 
 !!! success "You built a Tarn site"
     Your site now has a home page and four working sections, with Tarn's section
@@ -185,11 +186,9 @@ Give your site its own identity with [Add a project logo](../how-to/add-project-
 Read [Diátaxis navigation](../explanation/diataxis-navigation.md) to understand how
 Tarn classifies the sections.
 
-Before sharing a generated site, see
-[Generated site files](../reference/configuration.md#generated-site-files) for the
-optional output exclusions. The
-[configuration reference](../reference/configuration.md) describes the settings
-that you can change as your site grows.
+As your site grows, the [configuration reference](../reference/configuration.md)
+describes the settings you can change. Before sharing the generated site, check
+its [optional output exclusions](../reference/configuration.md#generated-site-files).
 
 For Zensical features beyond Tarn, continue with the
 [Zensical documentation](https://zensical.org/docs/). It covers writing pages,

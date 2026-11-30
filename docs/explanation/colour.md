@@ -1,14 +1,15 @@
 # Why these colours
 
-Tarn's default palette gives colours recurring roles. Blue marks actions such as
-links and primary buttons. Green marks tutorials as learning material and
-appears in tip and success messages. Keeping default links blue separates these roles.
-Neutral slate suits the factual character of reference, while warm ochre marks
-explanation and its emphasis on reflection.
+Tarn uses colour to give recurring cues a consistent meaning. Blue marks actions
+such as links and primary buttons, while green identifies tutorials as learning
+material and appears in tip and success messages. Keeping links blue preserves
+the distinction between an action and a documentation type. Neutral slate suits
+the factual character of reference, while warm ochre marks explanation and its
+emphasis on reflection.
 
-The light background is a warm cloud-grey, sampled from sunlit clouds
-over a tarn. The choice expresses Tarn's aim for a quiet reading surface without
-the brightness of a white page or the cooler tone of a blue-grey.
+The light background is a warm cloud-grey, sampled from sunlit clouds over a
+tarn. Its warmth gives the page a quiet reading surface, softer than a white
+page and warmer than blue-grey.
 
 Dark mode draws on the same lake by night. Its page is a starlit indigo, a deep
 blue-violet chosen from photographs of tarns under clear mountain skies. The
@@ -26,17 +27,17 @@ ochre and amber draw on the warmth along the horizon in photographs of mountain
 nights. Inline code uses muted lavender-silver on a quiet chip. Its monospaced
 font and background distinguish it from prose and links.
 
-The roles describe Tarn's defaults. A project's CSS overrides can change both
-the palette and its associations. With their standard titles and icons,
-admonitions identify their type through words and symbols as well as colour.
-Navigation sections retain their text labels, and badges name the documentation
-type.
-The cues in other page content depend on the site's authoring choices.
+These colour roles belong to Tarn's defaults, and a project's CSS overrides can
+change both the palette and its associations. Text and symbols provide further
+cues: standard admonition titles and icons identify their type, navigation
+sections retain their text labels, and badges name the documentation type.
+Cues within other page content depend on the site's authoring choices.
 
 The stylesheet generator checks selected text/background token pairs against a
-4.5:1 contrast threshold in both default schemes. These checks do not establish
-full accessibility conformance or cover project colour overrides. They test
-specific colour combinations, rather than every rendered element or interaction.
+4.5:1 contrast threshold in both default schemes. This verifies specific default
+colour combinations. A full accessibility assessment also needs to consider
+rendered elements, interactions and any project colour overrides, which these
+checks do not cover.
 
 [Design principles](design-principles.md) places the palette within Tarn's wider
 approach to reading and navigation. [Adjust a colour](../how-to/adjust-colours.md)

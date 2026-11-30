@@ -1,9 +1,10 @@
 # Diátaxis in the navigation
 
-Tarn's optional Diátaxis decoration helps readers recognise the purpose of a
-section or page. A coloured dot identifies a section in the navigation, and a
-badge above the page title names its documentation type. These cues support the
-structure that the author gives the documentation.
+Tarn helps readers recognise a section or page's purpose through optional
+Diátaxis decoration. A coloured dot identifies a section in the navigation,
+while a badge above the page title names the page's documentation type.
+Together, these cues make the author's documentation structure visible as
+readers move through the site.
 
 ## Four reader needs
 
@@ -20,8 +21,9 @@ Each need calls for a different kind of writing:
 The distinction matters when a reader chooses where to go. Someone looking up a
 configuration value needs a different page from someone learning to configure a
 site for the first time. Section names and visual cues can help them choose,
-but the page's writing must still meet that need. Tarn cannot read the prose or
-determine whether a page fulfils its stated purpose.
+but the page's writing must still meet that need. The author chooses that purpose
+and writes to it. Tarn supplies the visual cues from configuration and URLs,
+without assessing the prose.
 
 ## Section cues and page badges
 
@@ -31,9 +33,9 @@ the dot appears before the top-level section label. The page badge names the
 documentation type in the corresponding colour, so the meaning does not depend
 on colour alone.
 
-These decorations are optional. Navigation decoration and page badges have
-independent switches, with an overall switch that disables both. A site can keep
-the dots while hiding badges, or keep badges without decorating the navigation.
+Navigation decoration and page badges have independent switches, so a site can
+keep the dots while hiding badges or keep badges without decorating the
+navigation. An overall switch disables both.
 The [configuration reference](../reference/configuration.md#decoration-and-credit-switches)
 describes the switches. Disabling them leaves Tarn's other theme styling in place.
 
@@ -47,10 +49,11 @@ rules, and [Name your sections](../how-to/name-sections.md) covers custom mappin
 A page's purpose can differ from the section that contains it. For example, a
 reference section can contain an explanation of a design decision. A page badge
 override lets that explanation identify its purpose while the section keeps its
-reference dot. The override affects only the badge. It does not move the page or
-change the section's classification. A page can also suppress its badge, and a
-page outside a Diátaxis section can have an explicit badge. These choices are
-covered in [Set or remove a page's badge](../how-to/set-page-type.md).
+reference dot and the page stays in place. Because the override applies only to
+the badge, the section's classification remains unchanged. Authors can also
+suppress a page's badge or give a page outside a Diátaxis section an explicit
+badge. [Set or remove a page's badge](../how-to/set-page-type.md) covers these
+choices.
 
 ## Space for other sections
 
@@ -60,9 +63,10 @@ and `changelog` as secondary by default. Unrecognised URL segments also default
 to secondary. These sections have quieter navigation text, without a dot or an
 automatic badge.
 
-Tarn preserves the project's navigation order. When secondary sections are grouped
-after the main sections, they sit at the right of the tab bar or below a separator
-in sidebar navigation. Classification alone does not move them there. The
+The project's navigation order determines where these sections appear. When
+authors group secondary sections after the main sections, Tarn places that group
+at the right of the tab bar or below a separator in sidebar navigation, preserving
+the configured order. Classification alone does not reorder sections. The
 [sidebar guide](../how-to/use-sidebar-navigation.md) shows that layout.
 
 A custom section can instead use the `primary` classification. For example, a

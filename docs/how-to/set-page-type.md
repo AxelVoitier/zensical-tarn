@@ -1,13 +1,13 @@
 # Set or remove a page's badge
 
-Use a page override when its purpose differs from its section, or hide the badge
-on a section overview. The override affects the badge above the page title. It
-leaves the section's navigation decoration unchanged.
+Set a page's badge to match its purpose when that differs from its section, or
+hide the badge on a section overview. A page override controls the badge above
+the title independently of the section's navigation decoration.
 
-To display a badge, both `enabled` and `badges` under `project.extra.tarn` must be
-`true`. Both default to `true`. If either is `false`, a page override cannot
-restore the badge. See [Tarn settings](../reference/configuration.md#tarn-settings)
-if you need to change these site-wide switches.
+Badges must be enabled site-wide before a page can display one. Under
+`project.extra.tarn`, both `enabled` and `badges` default to `true`. If either is
+`false`, enable it in [Tarn settings](../reference/configuration.md#tarn-settings)
+before using a page override to display a badge.
 
 Add the following to the page's YAML front matter. If the page already has front
 matter, add `tarn` to that block:
@@ -19,8 +19,8 @@ tarn:
 ---
 ```
 
-Use `tutorial`, `howto`, `reference`, or `explanation` for the badge you want.
-The example selects the How-to guide badge, even if the page is outside a
+Choose `tutorial`, `howto`, `reference`, or `explanation` for the badge you want.
+Here, `howto` selects the How-to guide badge, including for a page outside a
 how-to section.
 
 To hide the badge on this page instead, set `tarn.type` to `none`:

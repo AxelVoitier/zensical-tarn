@@ -1,3 +1,4 @@
 # How-to guides
 
-Replace this page.
+Use this section for directions that help readers complete specific tasks with
+your project.

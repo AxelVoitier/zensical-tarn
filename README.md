@@ -8,14 +8,14 @@
 
 ![A how-to guide rendered with Tarn in light mode](https://raw.githubusercontent.com/AxelVoitier/zensical-tarn/main/screenshots/site/site-howto-light.png)
 
-Tarn combines calm colours, legible type and Diátaxis navigation in a restrained layout for documentation.
+Tarn gives documentation a quiet reading surface, with calm colours, legible type and navigation cues that help readers distinguish the four Diátaxis documentation types.
 
-- **Diátaxis navigation cues.** Recognised sections get coloured dots on navigation tabs or sidebar headings. Recognised page URLs receive a Tutorial, How-to guide, Reference or Explanation badge by default. You can override individual badges or disable badges and navigation decoration separately. Unrecognised sections use quieter, secondary styling by default.
-- **Light and dark** palettes draw on the same mountain lake by day and night: warm cloud-grey and starlit indigo. In dark mode, you read cool off-white text against a deep blue-violet sky. The palettes follow the reader's system preference by default, unless the reader saves a choice. Projects can choose their starting mode.
-- **Legible type**: Atkinson Hyperlegible Next and Mono.
-- **Flat and focused**: a neutral header, thin dividing lines, five admonition tones for Zensical's twelve types, and inline code that stands out from prose and links.
-- **Tabs or sidebar**: works with `navigation.tabs` (default) or `navigation.sections`.
-- **Contrast checked**: the default text/background token pairs pass the generator’s 4.5:1 checks in both themes.
+- **Diátaxis navigation cues.** Coloured dots mark recognised sections in tabs or sidebar headings, while page badges identify tutorials, how-to guides, reference and explanation. You can override individual badges or disable badges and navigation decoration separately. Unrecognised sections use quieter, secondary styling by default.
+- **Light and dark palettes.** Warm cloud-grey and starlit indigo draw on the same mountain lake by day and night, with cool off-white text against the dark palette's deep blue-violet background. The theme follows the reader's system preference unless they save a choice, and projects can choose their starting mode.
+- **Legible type.** Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono provide the text and code fonts.
+- **Flat styling.** A neutral header, thin dividing lines and five admonition tones for Zensical's twelve types keep the layout restrained. Inline code stands out from prose and links.
+- **Tabs or sidebar.** Use `navigation.tabs`, the default, or `navigation.sections`.
+- **Contrast checks.** Selected default text/background token pairs pass the generator's 4.5:1 checks in both palettes.
 
 ## Install
 
@@ -28,8 +28,7 @@ With an active virtual environment, install [Tarn from PyPI](https://pypi.org/pr
 python -m pip install zensical-tarn
 ```
 
-This also installs Zensical.
-Select the theme in your project's configuration:
+The installation includes Zensical. Select Tarn in your project's configuration:
 
 ```toml
 # zensical.toml
@@ -45,11 +44,11 @@ theme:
   name: tarn
 ```
 
-Tarn styles the navigation you configure in Zensical and preserves its order.
-Folders such as `tutorials/`, `how-to/`, `reference/` and `explanation/` have
-built-in classifications. The homepage defaults to primary styling. Unknown
-URL sections default to secondary styling. Use `project.extra.tarn.sections`
-to map existing folders or mark a section as primary. The
+Tarn styles the navigation you configure in Zensical, preserving its order.
+Built-in classifications recognise folders such as `tutorials/`, `how-to/`,
+`reference/` and `explanation/`. The homepage uses primary styling by default,
+while unknown URL sections use secondary styling. To classify your existing
+folders or mark another section as primary, use `project.extra.tarn.sections`. The
 [first-site tutorial](https://axelvoitier.github.io/zensical-tarn/tutorials/first-site/) covers a working site, and
 [Name your sections](https://axelvoitier.github.io/zensical-tarn/how-to/name-sections/) explains custom mappings.
 
@@ -75,7 +74,7 @@ The theme's own documentation, built with Tarn: <https://axelvoitier.github.io/z
 ## Licence
 
 Copyright Axel Voitier. Original Tarn material is licensed under [Apache 2.0](https://github.com/AxelVoitier/zensical-tarn/blob/main/LICENSE).
-Includes modified Zensical templates under MIT; see [NOTICE](https://github.com/AxelVoitier/zensical-tarn/blob/main/NOTICE) and the
+The package also includes modified Zensical templates under MIT. See [NOTICE](https://github.com/AxelVoitier/zensical-tarn/blob/main/NOTICE) and the
 [upstream licence](https://github.com/AxelVoitier/zensical-tarn/blob/main/LICENSES/zensical-ui.MIT.txt). The combined package metadata
 records `Apache-2.0 AND MIT`. Fonts are fetched from Google Fonts, with
 [self-hosting instructions](https://axelvoitier.github.io/zensical-tarn/how-to/self-host-fonts/).

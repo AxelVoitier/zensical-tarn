@@ -1,9 +1,10 @@
 # CSS custom properties
 
-Tarn exposes the `--tarn-*` properties below for project stylesheets. A CSS
-custom property is a named value read through `var()`. Tarn also sets Zensical's
-`--md-*` properties for page colours, code, tables, keyboard keys and the footer.
-The tables describe where Tarn's generated stylesheet uses each Tarn property.
+Tarn exposes the `--tarn-*` properties below for use in project stylesheets.
+Each CSS custom property is a named value that CSS rules read through `var()`.
+The tables describe where Tarn's generated stylesheet uses each property.
+Tarn also sets Zensical's `--md-*` properties for page colours, code, tables,
+keyboard keys and the footer.
 
 ## Scheme and palette scope
 
@@ -11,11 +12,13 @@ Tarn defines light values on `:root` and `[data-md-color-scheme="default"]`.
 It defines dark values on `[data-md-color-scheme="slate"]`. The root values
 provide the light fallback when no scheme is selected.
 
-Project `extra_css` loads after Tarn's stylesheet. A rule with the matching
-scheme selector can replace a value for that scheme. A `:root` override alone
-does not replace the value declared on a descendant with a scheme attribute,
-such as the page's `body`. See [Adjust a colour](../how-to/adjust-colours.md)
-for an override and stylesheet configuration.
+Project `extra_css` loads after Tarn's stylesheet, so a rule with the matching
+scheme selector can replace a value for that scheme. Match the selector because
+a value declared on an element takes precedence over one inherited from `:root`.
+A `:root` override alone therefore leaves the value declared on a descendant
+with a scheme attribute, such as the page's `body`, in effect.
+See [Adjust a colour](../how-to/adjust-colours.md) for an override and stylesheet
+configuration.
 
 Tarn maps its brand properties to Zensical's primary colours when
 `primary = "custom"`, or when the body has no primary palette attribute.
@@ -53,11 +56,11 @@ Inline code inside links inherits the link's text colour.
 | `--tarn-raised` | Exposed raised-surface value, currently unused by Tarn's CSS rules |
 | `--tarn-shadow` | Exposed shadow value, currently unused by Tarn's CSS rules |
 
-Changing `--tarn-raised` or `--tarn-shadow` alone has no visible effect in
-Tarn. A project stylesheet can consume either property. Tarn assigns the
-keyboard-key background separately through `--md-typeset-kbd-color` and
-`--md-typeset-kbd-accent-color`, even though these share the raised-surface
-design token.
+The exposed `--tarn-raised` and `--tarn-shadow` values are available for project
+stylesheets to use. Tarn's own CSS rules do not read them, so changing either
+property alone has no visible effect. Keyboard-key backgrounds use
+`--md-typeset-kbd-color` and `--md-typeset-kbd-accent-color`, which receive
+separate values from the same raised-surface design token.
 
 ## Admonition tones
 
@@ -78,10 +81,10 @@ the box background. Body text uses `--md-default-fg-color--light`.
 | `--tarn-neutral` | Tone colour for example, quote and cite |
 | `--tarn-neutral-tint` | Neutral tone background |
 
-Neutral admonitions use `--tarn-line` for their border. The component properties
-`--tarn-t` and `--tarn-t-tint` select the current tone inside admonitions and
-collapsible details. They are internal aliases, rather than additional
-scheme-level design tokens.
+Neutral admonitions use `--tarn-line` for their border. Inside admonitions and
+collapsible details, the internal aliases `--tarn-t` and `--tarn-t-tint` select
+the current tone. These aliases are scoped to the component, rather than being
+additional scheme-level design tokens.
 
 ## Diátaxis colours
 

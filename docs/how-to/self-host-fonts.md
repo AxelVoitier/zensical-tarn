@@ -1,8 +1,9 @@
 # Self-host the fonts
 
-Serve Tarn's default text and code fonts from your own site to avoid Google
-Fonts requests. The steps below download both families, including bold weights
-and italic styles, and keep their licence notices in the built site.
+Serve Tarn's default text and code fonts from your own site by downloading the
+font files and replacing the Google Fonts loader with local CSS declarations.
+The steps below include bold weights and italic styles, and keep both families'
+licence notices in the built site.
 
 ## Download the fonts and their licences
 
@@ -10,9 +11,9 @@ The Google Fonts repository supplies variable TrueType (`.ttf`) files for
 [Atkinson Hyperlegible Next](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext)
 and [Atkinson Hyperlegible Mono](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblemono).
 A variable font contains a range of weights in one file. Both families provide
-weights from 200 to 800, with separate files for normal and italic styles.
-These downloads are TrueType files, so the CSS below uses `format("truetype")`.
-Renaming a file to `.woff2` does not convert its format.
+weights from 200 to 800, with separate files for normal and italic styles. The
+CSS below declares these TrueType downloads with `format("truetype")`, matching
+their actual format. Renaming a file to `.woff2` does not convert it.
 
 Save this script as `download-fonts.py` in your documentation project's root.
 It saves the fonts under `docs/assets/fonts/`, with a separate licence file for
@@ -47,8 +48,8 @@ Keep both `OFL.txt` files alongside the fonts when you publish the site. Each
 contains the family's copyright notice and SIL Open Font License 1.1. The
 [Next licence](https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegiblenext/OFL.txt)
 and [Mono licence](https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegiblemono/OFL.txt)
-apply to the font files. They do not require your documentation to use the same
-licence. See [About Tarn](../about/index.md) for Tarn's own licence scope.
+apply to the font files, while your documentation can use a different licence.
+See [About Tarn](../about/index.md) for Tarn's own licence scope.
 
 ## Disable the Google Fonts loader
 
@@ -60,9 +61,9 @@ name = "tarn"
 font = false
 ```
 
-Replace any existing `font` table or font selection with this value. Keep your
-other theme settings. This disables Zensical's font loader so the local CSS
-controls which fonts load.
+Replace any existing `font` table or font selection with this value, keeping
+your other theme settings. Zensical's font loader is then disabled, allowing the
+local CSS to control which fonts load.
 
 ## Declare the local font faces
 
@@ -124,17 +125,18 @@ extra_css = ["stylesheets/extra.css", "stylesheets/fonts.css"]
 ```
 
 Retain your existing entries and add the new path once. If you have no other
-stylesheets, use `extra_css = ["stylesheets/fonts.css"]`. Do not create a second
-`[project]` table. See [Fonts and CSS](../reference/configuration.md#fonts-and-css)
-for stylesheet precedence.
+stylesheets, use `extra_css = ["stylesheets/fonts.css"]`. Make this change in the
+existing `[project]` table. See
+[Fonts and CSS](../reference/configuration.md#fonts-and-css) for stylesheet
+precedence.
 
 ## Check the requests and fallback
 
-Build and preview your site as usual. In the browser's developer tools, open the
-Network panel, disable the cache and reload the page. Filter for font requests.
-The `.ttf` files used on that page must load successfully from your own site.
-The browser requests a face only when the page uses that family and style.
-Use a page with text, code, bold and italics to exercise the declarations.
+Build and preview a page containing text, code, bold and italics to exercise the
+font declarations. In the browser's developer tools, open the Network panel,
+disable the cache and reload the page, then filter for font requests. The `.ttf`
+files used on that page must load successfully from your own site. The browser
+requests a face only when the page uses that family and style.
 
 Make sure that there are no requests to `fonts.googleapis.com` or
 `fonts.gstatic.com`. Also open both `assets/fonts/next/OFL.txt` and
@@ -142,6 +144,5 @@ Make sure that there are no requests to `fonts.googleapis.com` or
 are present in the output.
 
 With `font-display: swap`, the browser displays fallback fonts while local fonts
-load. If a font file fails to load, text remains readable with the fallback.
-If you omit the local stylesheet entirely, `font = false` leaves Zensical's
-system fonts in use.
+load and continues to use them if a font file fails. If you omit the local
+stylesheet entirely, `font = false` leaves Zensical's system fonts in use.

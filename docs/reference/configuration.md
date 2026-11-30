@@ -1,8 +1,8 @@
 # Configuration
 
 Tarn's configuration controls page badges, navigation decoration, fonts and colours.
-It styles the site's existing navigation and does not create a section layout.
-The theme selection belongs in `zensical.toml`:
+The project defines the navigation layout, and Tarn styles that layout. Select
+the theme in `zensical.toml`:
 
 ```toml
 [project.theme]
@@ -14,9 +14,9 @@ Its navigation template overrides are checked against that release.
 
 ## Tarn settings
 
-Tarn's own settings live under `project.extra.tarn`. Each setting is optional.
-An omitted setting retains its default. Project values in `sections` and `labels`
-replace only the matching entries, so other defaults remain in effect.
+Tarn's own settings live under `project.extra.tarn`. All settings are optional
+and retain their defaults when omitted. The `sections` and `labels` tables merge
+entry by entry, so a project override replaces only the matching default.
 
 | Setting | Type | Default | Effect |
 | --- | --- | --- | --- |
@@ -50,15 +50,17 @@ under `extra.tarn`. MkDocs itself has not been verified.
 
 ### Decoration and credit switches
 
-`enabled = false` hides badges and navigation decoration. `badges = false`
-hides only badges, while `navigation = false` hides only navigation decoration.
-Neither page metadata nor a section mapping can override a disabled switch.
-These switches leave Tarn's stylesheet and other theme styling in place.
+The decoration switches control whether Tarn displays badges and navigation
+decoration, while its stylesheet and other theme styling remain in place.
+`enabled = false` hides both. To hide only one, set `badges = false` or
+`navigation = false`. A disabled switch takes precedence over page metadata
+and section mappings.
 
-The default footer reads “Made with Zensical and the Tarn theme”. Setting
-`project.extra.generator = false` hides both credits. `credit = false` under
-`project.extra.tarn` hides only Tarn's credit. Project copyright text is retained.
-`credit_url` changes Tarn's link destination. An empty value uses the default URL.
+Footer credits have separate controls. The default footer reads “Made with
+Zensical and the Tarn theme”. Set `project.extra.generator = false` to hide both
+credits, or `credit = false` under `project.extra.tarn` to hide only Tarn's credit.
+Both retain project copyright text. The `credit_url` setting changes Tarn's
+link destination, with an empty value falling back to the default URL.
 
 ### Section classifications
 
@@ -69,13 +71,16 @@ Values are `tutorial`, `howto`, `reference`, `explanation`, `primary`, or
 gives quieter navigation separated from primary sections. Neither gives an
 automatic badge.
 
+Classification follows the URL rather than the entry's position or title in
+navigation. The homepage therefore defaults to `primary` wherever it appears.
+For nested navigation, Tarn uses the first linked page or the section index when
+Zensical selects one. External links are always secondary, regardless of their
+target folder, and an explicit page badge affects only that page's badge.
+
+The default aliases are listed in [Section folders](section-folders.md).
 An unknown URL segment defaults to `secondary`. An invalid value in an explicit
 `sections` mapping falls back to `primary`, even when the key matches a built-in
-alias. The homepage defaults to `primary` regardless of its navigation position.
-External links are secondary and are not classified by their target folder. Nested navigation uses the first
-linked page, or the section index when Zensical selects one. Explicit page
-badges do not change section classification. For the complete default aliases, see
-[Section folders](section-folders.md).
+alias.
 
 Keep secondary entries together at the end of `nav` to place them at the right
 of the tab bar, or below a separator in the sidebar. Tarn preserves the order
@@ -105,21 +110,20 @@ tarn:
 ---
 ```
 
-`tarn.type` overrides the automatic badge on that page. Values are `tutorial`,
-`howto`, `reference`, and `explanation`. Set `none` to suppress the badge.
-Other values produce no badge. If `tarn.type` is absent, the badge uses the page
-URL classification, including section overrides. `enabled = false` or
-`badges = false` suppresses badges even when the page specifies a valid type.
+By default, the badge follows the page's URL classification, including section
+overrides. Setting `tarn.type` replaces that classification for the page's badge.
+The badge types are `tutorial`, `howto`, `reference`, and `explanation`. Use `none`
+to suppress the badge. Any other value also produces no badge.
 
-See
+The site-wide switches still apply: `enabled = false` or `badges = false`
+suppresses badges even when the page specifies a valid type. See
 [Set or remove a page's badge](../how-to/set-page-type.md) for examples.
 
 ## Zensical defaults supplied by Tarn
 
-These defaults are in
+Tarn supplies the following Zensical defaults through
 [`mkdocs_theme.yml`](https://github.com/AxelVoitier/zensical-tarn/blob/main/src/zensical_tarn/mkdocs_theme.yml).
-A project setting replaces the
-corresponding theme default.
+A project setting replaces the corresponding theme default.
 
 | Option | Default |
 | --- | --- |
@@ -157,25 +161,28 @@ feature-list example.
 
 ### Palettes
 
-Tarn supplies `default` and `slate` colours. An empty palette list uses a light
-fallback. Light-only and dark-only lists are supported. Set `primary = "custom"`
-and `accent = "custom"` to retain Tarn's blue link and control colours. Named
-Zensical primary and accent colours remain effective when explicitly selected.
-Arbitrary custom scheme names are not additional Tarn palettes. See
-[Adjust a colour](../how-to/adjust-colours.md) for CSS overrides.
+Tarn supplies the light `default` scheme and the dark `slate` scheme. A project
+can use either scheme alone or both with a mode toggle. An empty palette list
+uses a light fallback. Arbitrary custom scheme names do not select additional
+Tarn palettes.
 
-To start new visitors in light or dark mode while keeping the mode toggle, see
-[Choose the default colour mode](../how-to/set-default-colour-mode.md). Tarn's default remains
-automatic, following the system preference unless a reader has saved a choice.
-The default light palette offers `lucide/moon` with the label “Switch to dark mode”. The dark
-palette offers `lucide/sun` with the label “Switch to light mode”.
+Within either scheme, `primary = "custom"` and `accent = "custom"` select Tarn's
+blue link and control colours. Explicitly selecting named Zensical primary or
+accent colours retains those colours. For CSS overrides, see
+[Adjust a colour](../how-to/adjust-colours.md).
+
+The default palette list follows the system preference unless a reader has
+saved a choice. Its light palette offers `lucide/moon` with the label “Switch to
+dark mode”, and its dark palette offers `lucide/sun` with the label “Switch to
+light mode”. To start new visitors in a particular mode while retaining the
+toggle, see [Choose the default colour mode](../how-to/set-default-colour-mode.md).
 
 ### Fonts and CSS
 
-Configured fonts use Zensical's font loader. `font = false` disables that loader
-and uses the upstream system fallback unless a project supplies its own fonts.
-Tarn does not force an unloaded Atkinson font. See
-[self-host the fonts](../how-to/self-host-fonts.md).
+Zensical's font loader loads the configured fonts. Setting `font = false`
+disables the loader, so the site uses Zensical's system fallback unless the
+project supplies its own fonts. Tarn does not force an unloaded Atkinson font. See
+[Self-host the fonts](../how-to/self-host-fonts.md) for a project-supplied font setup.
 
 Tarn's stylesheet loads before Zensical's configured font declarations and the
 project's `extra_css`. Project CSS can override Tarn's variables. Branding assets
@@ -200,10 +207,11 @@ Set `custom_dir = "overrides"` in `project.theme`. Extending Zensical's
 
 ## Generated site files
 
-Zensical 0.0.74 copies theme package files into generated sites, including
-`__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
-`mkdocs_theme.yml`. This is a verified limitation of the pinned release.
-Tarn does not remove these files automatically.
+The consuming project's exclusion configuration controls which theme package
+files reach the generated site. Without exclusions, Zensical 0.0.74 copies files
+including `__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
+`mkdocs_theme.yml`. This is a verified limitation of the pinned release, and
+Tarn does not remove the files automatically.
 
 The following project-level configuration excludes these paths from the output:
 
@@ -212,11 +220,11 @@ The following project-level configuration excludes these paths from the output:
 glob = ["__init__.py", "__pycache__/*", "mkdocs_theme.yml"]
 ```
 
-If the project already defines this table, add the patterns to its existing
-`glob` list. The patterns also exclude documentation assets with matching paths.
 This configuration belongs at `project.plugins.exclude`, outside `project.theme`
-and `project.extra.tarn`. Theme defaults merge into `project.theme` and cannot
-set this project-level plugin configuration.
+and `project.extra.tarn`, because theme defaults merge into `project.theme` and
+cannot set project-level plugin configuration. If the project already defines
+the exclusion table, add the patterns to its existing `glob` list. The patterns
+also exclude documentation assets with matching paths.
 
 The package check builds sites with an installed wheel. It reproduces the known
 files in the minimal example without exclusions, then requires clean output with

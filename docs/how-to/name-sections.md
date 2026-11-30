@@ -1,16 +1,17 @@
 # Name your sections
 
-Map your existing documentation folders to Tarn's Diátaxis colours without renaming
-folders or changing page URLs. For example, a site with a `tasks` folder can
-use the blue how-to navigation dot and automatic “How-to guide” badge.
+Map your existing documentation folders to Tarn's Diátaxis classifications while
+keeping their names and page URLs. For example, classifying a `tasks` folder as
+how-to gives it a blue navigation dot and its pages an automatic “How-to guide”
+badge.
 
-Use this guide with Tarn selected as your theme and navigation defined in
-`zensical.toml`. Tarn already recognises the usual
-[section folders](../reference/section-folders.md). Add mappings only for
-folders whose classification you want to change.
+With Tarn selected and navigation defined in `zensical.toml`, add mappings for
+the folders whose classification you want to change. Tarn already recognises
+the usual [section folders](../reference/section-folders.md), so those can keep
+their defaults.
 
-The examples below assume a site with this layout, with pages already included
-in your navigation:
+The examples use this site layout, with its pages already included in the
+navigation:
 
 ```text
 my-docs/
@@ -43,11 +44,10 @@ examples = "primary"
 release-notes = "secondary"
 ```
 
-Each key is the first segment of a site-relative URL, without slashes.
-For example, `tasks/deploy/` uses `tasks`, even when your navigation title is
-“Deployment”. A direct page such as `tasks.html` also uses `tasks`.
-If your site is published under `/project/`, leave that deployment prefix
-out of the key.
+Each key matches the first segment of a site-relative URL, without slashes or a
+trailing `.html`. Both `tasks/deploy/` and `tasks.html` therefore use `tasks`,
+even when the navigation title is “Deployment”. If your site is published under
+`/project/`, leave that deployment prefix out of the key.
 
 Choose each value for the navigation and badge that you want:
 
@@ -60,10 +60,10 @@ Choose each value for the navigation and badge that you want:
 | `primary` | Plain text without a dot | None |
 | `secondary` | Quieter text without a dot | None |
 
-These mappings override individual defaults. All other aliases remain active,
-so `guides` still means `howto` unless you override it. Unrecognised folders
-remain secondary. Use `primary` for a section such as `examples` when you want
-ordinary navigation without an automatic badge.
+Each mapping overrides one default, leaving other aliases active. For example,
+`guides` still means `howto` unless you override it, and unrecognised folders
+remain secondary. The `primary` classification gives a section such as
+`examples` ordinary navigation without an automatic badge.
 
 ## Put secondary sections at the end
 
@@ -71,9 +71,9 @@ In your existing `project.nav` list, place secondary entries together after
 the main sections. With the example mappings, put “Release notes” after the
 Diátaxis sections and “Examples”.
 
-Tarn preserves your navigation order. Grouping secondary entries at the end
-places them on the right of the tab bar, or below a separator in the sidebar.
-Changing a classification does not move an entry for you.
+Tarn preserves your navigation order when you change a classification. To place
+secondary entries on the right of the tab bar, or below a separator in the
+sidebar, group them at the end of `nav`.
 
 <a id="final-result"></a>
 
@@ -85,11 +85,12 @@ has a blue navigation dot and a “How-to guide” badge above its title.
 An `examples` page has plain navigation and no automatic badge. A
 `release-notes` page has quieter navigation and no automatic badge.
 
-If a result differs, check the first URL segment against the table key.
-For a section with nested navigation, check its index or first linked page:
-Tarn uses that page to classify the section. Also check that `enabled`,
-`navigation`, and `badges` under `project.extra.tarn` allow the decoration
-you expect. All three default to `true`.
+If a result differs, check the first URL segment against the table key. For
+nested navigation, Tarn classifies a section using its index or first linked
+page, so check that page's URL. Then check the switches under
+`project.extra.tarn`: `enabled` controls both navigation decoration and badges,
+while `navigation` and `badges` control them separately. All three default to
+`true`.
 
 <a id="next-steps"></a>
 

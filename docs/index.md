@@ -4,7 +4,7 @@ tarn:
 ---
 # Tarn
 
-Tarn is a documentation theme for [Zensical](https://zensical.org), with calm colours and legible type. It styles your configured navigation and can mark tutorials, how-to guides, reference and explanation with distinct colours and page badges.
+Tarn is a documentation theme for [Zensical](https://zensical.org). Calm colours and legible type give readers a quiet surface for reading, while navigation colours and page badges help them distinguish tutorials, how-to guides, reference and explanation.
 
 <div class="tarn-theme-previews">
   <figure>
@@ -25,11 +25,11 @@ Tarn is a documentation theme for [Zensical](https://zensical.org), with calm co
 
 ## What you get
 
-- Diátaxis navigation cues. Tarn enables tabs by default and colours recognised documentation sections. Your Zensical configuration determines the sections and their order.
-- Optional page badges. Recognised page URLs receive a Tutorial, How-to guide, Reference or Explanation badge by default. You can override individual badges or disable them.
-- Light and dark palettes. A warm cloud-grey page by day and starlit indigo by night keep you beside the same mountain lake. The packaged defaults follow the reader's system preference unless the reader saves a choice. This documentation site starts in light mode.
-- Legible type. Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono distinguish characters such as `l`, `1`, `I`, `0` and `O`.
-- Flat styling. A neutral header, thin dividing lines and five admonition tones keep the visual emphasis on the content.
+- **Diátaxis navigation cues.** Tarn enables tabs by default and colours recognised documentation sections. Your Zensical configuration determines the sections and their order.
+- **Page badges.** Recognised page URLs receive a Tutorial, How-to guide, Reference or Explanation badge by default. You can override individual badges or disable them.
+- **Light and dark palettes.** Warm cloud-grey and starlit indigo draw on the same mountain lake by day and night. The packaged defaults follow the reader's system preference unless they save a choice. This documentation site starts in light mode.
+- **Legible type.** Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono distinguish characters such as `l`, `1`, `I`, `0` and `O`.
+- **Flat styling.** A neutral header, thin dividing lines and five admonition tones keep the visual emphasis on the content.
 
 Use [your own logo](how-to/add-project-logo.md),
 [adjust the colours](how-to/adjust-colours.md) or change the fonts through
@@ -44,8 +44,8 @@ With Python 3.11 or newer and an active virtual environment, install
 python -m pip install zensical-tarn
 ```
 
-This also installs the pinned Zensical dependency. The package is
-`zensical-tarn`, and its Zensical theme name is `tarn`:
+The installation includes Tarn's pinned Zensical dependency. Select the theme
+with the name `tarn` in your project's configuration:
 
 ```toml title="zensical.toml"
 [project.theme]

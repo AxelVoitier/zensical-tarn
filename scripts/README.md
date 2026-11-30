@@ -1,8 +1,8 @@
 # Package checks
 
-For an engine dependency update, follow the complete
-[Zensical upgrade procedure](../UPGRADING_ZENSICAL.md). The commands below
-describe individual checks rather than the full upgrade sequence.
+This guide describes Tarn's package, configuration and browser checks. For the
+sequence required when changing the engine dependency, follow the
+[Zensical upgrade procedure](../UPGRADING_ZENSICAL.md).
 
 Use Python 3.11 or newer in a virtual environment. From the repository root:
 
@@ -18,47 +18,49 @@ python scripts/check_package.py
 python scripts/check_config.py
 ```
 
-Use an empty `dist/` directory for a new build. By default, `python -m build`
-creates a source archive and builds the wheel from that archive. The package
-check requires a wheel installation outside the checkout; an editable install
-does not verify which files would reach users.
+Start with an empty `dist/` directory so that the commands select only the new
+archives. By default, `python -m build` creates a source archive and builds the
+wheel from it. Installing that wheel outside the checkout lets the package
+check verify the files users receive. An editable installation cannot establish
+the contents of a distribution.
 
-CI runs these checks on Python 3.11, 3.12, 3.13, 3.14, and 3.15 for relevant
-pushes to `main`, or when invoked manually. PRs and contributor branch pushes
-do not trigger checks automatically. Documentation-only changes run the docs
-workflow instead. New runs cancel older runs on the same branch.
-The manual release
-preparation workflow calls the same checks and inspects the tested Python 3.12
-artifacts without publishing them. The documentation workflow deploys the main
-site to GitHub Pages. See the [release guide](../RELEASING.md) for package checks
-and the separate, manual TestPyPI and PyPI upload steps.
-Its workflow file is `.github/workflows/release-preparation.yml`. It checks out
-an existing Git tag, checks that exact source across the matrix, and requires
-two independent release builds to match the tested archives byte for byte.
-Review a
-branch's code and workflows before manually running checks on it; builds and
-tests execute that code. See the guide's security section for repository settings
-that need separate configuration on GitHub.
+CI runs these checks on Python 3.11–3.15 for relevant pushes to `main` and on
+manual invocation. PRs and contributor branch pushes do not trigger automatic
+checks. Changes confined to the website's documentation run the documentation
+workflow, which deploys the main site to GitHub Pages. New runs cancel older
+runs in the same workflow concurrency group.
+
+The manual Release preparation workflow, defined in
+`.github/workflows/release-preparation.yml`, checks an existing Git tag across
+the same matrix. It then requires two independent release builds to match the
+tested Python 3.12 archives byte for byte. Preparation produces artifacts for
+review, with uploads left to the maintainer. The [release guide](../RELEASING.md)
+describes the separate TestPyPI and PyPI upload steps and the repository settings
+needed on GitHub. Before manually checking a branch, review its code and
+workflows because builds and tests execute that code.
 
 `python scripts/check_release.py --report release-report.json` checks local
-archives and reports unresolved release decisions. Add `--strict` to fail on
-those decisions and placeholder URLs as well as artifact errors. `--tag v1.0.0`
-requires that existing tag at a clean HEAD, checks its version and records the
-commit and tree. It never creates a tag or uploads a package.
+archives and reports unresolved release decisions separately from artifact
+errors. Add `--strict` to fail on those decisions and placeholder URLs as well.
+With `--tag v1.0.0`, it requires a clean checkout at that existing tag, checks the
+version, and records the commit and tree. The command performs local checks
+without creating a tag or uploading a package.
 
 Use `hatch run release:prepare v1.0.0` for the complete release preparation. The
 detached Python 3.12 environment uses the pinned `release` dependency group.
-The script requires a clean, complete Git checkout at the tag, builds from two
-independent clones, and compares both archive hashes. It records the toolchain,
-Python version, source commit, tree, timestamp and hashes in
+The script requires a clean, complete Git checkout at the tag. It builds from
+two independent clones and compares the hashes of both archive pairs, recording
+the toolchain, Python version, source commit, tree, timestamp and hashes in
 `dist/v1.0.0/release-report.json`. Existing output directories are refused.
 `--tested-dist` additionally compares the artifacts from the CI matrix.
 
-The main preview commands are `hatch run doc:serve`, `hatch run doc:example`,
-and `hatch run doc:build`. Use `hatch run check:all` for the CSS and regression
-checks. The detached check environment needs no third-party Python packages;
-the tag tests require Git on PATH. `hatch run release:check --dist dist/v1.0.0 --tag v1.0.0`
-rechecks existing tagged archives without building or uploading them.
+For previews, use `hatch run doc:serve` for the main site and
+`hatch run doc:example` for the minimal example. `hatch run doc:build` builds the
+main site in strict mode. `hatch run check:all` runs the CSS and regression
+checks in a detached environment that needs no third-party Python packages,
+although the tag tests require Git on PATH. To recheck existing tagged archives
+without building or uploading them, run
+`hatch run release:check --dist dist/v1.0.0 --tag v1.0.0`.
 
 ## Generated CSS
 
@@ -78,19 +80,22 @@ This requires Playwright, Chromium, and internet access for the configured
 Google fonts. It refreshes `screenshots/site/`, `screenshots/components/`, and
 the screenshots embedded in `docs/assets/screenshots/`. Use `--executable`
 to select an existing Chromium installation. Rebuild the documentation and
-source archive afterwards to include the refreshed images. Logo exports are maintained separately from the documentation screenshots.
+source archive afterwards to include the refreshed images. Logo exports are
+maintained separately from the documentation screenshots.
 
 ## Upstream template overrides
 
 `check_upstream.py` compares the installed Tarn navigation and copyright
-overrides with the templates located by `zensical_ui.get_theme_dir()`. It removes only the leading
-file comments and Tarn's documented additions. Missing additions and any other
-differences fail with a diff. It needs no network access.
+overrides with the templates located by `zensical_ui.get_theme_dir()`. To recover
+the upstream form, it removes the leading file comments and Tarn's documented
+additions. A missing addition or any remaining difference fails the check with
+a diff. The comparison needs no network access.
 
 Tarn pins Zensical to 0.0.74, which depends on `zensical-ui==0.0.41`.
-The templates and browser assets ship in that separate UI package. To support another Zensical release, review its templates,
-update the dependency constraint, and run the package checks with that version.
-A matching template comparison alone does not establish browser compatibility.
+The templates and browser assets ship in that separate UI package. To support
+another Zensical release, review its templates, update the dependency constraint,
+and run the package checks with that version. Template agreement establishes
+only part of compatibility, so browser checks are also needed.
 
 ## Configuration and browser checks
 
@@ -100,7 +105,7 @@ sidebar navigation, disabled/custom fonts, palette replacement, and a local
 template override. It uses the installed theme's real MiniJinja templates.
 
 The section alias map is defined only in `partials/tarn.html`. Both navigation
-partials and the badge call its helpers; generated CSS selects the resulting
+partials and the badge call its helpers, and generated CSS selects the resulting
 `data-tarn-type` values. New aliases do not require CSS changes.
 
 For browser checks, install Playwright and Chromium in the test environment:
@@ -118,8 +123,9 @@ It saves screenshots and a JSON report. External requests are blocked, so these
 checks do not establish the appearance of downloaded Google fonts. Use
 `--executable /path/to/chromium` to select an existing Chromium installation.
 
-The browser job also runs before publication. These regression checks do not
-establish full accessibility conformance.
+The release preparation workflow includes the browser job. Its regression
+checks cover the listed interactions, without establishing full accessibility
+conformance.
 
 ## Generated site contents
 
@@ -131,8 +137,9 @@ the how-to badge, and generated output for package internals.
 Zensical 0.0.74 copies theme files into generated sites, including
 `__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
 `mkdocs_theme.yml`. The check reports these exact known paths for the unmodified
-minimal example and fails on additional Python or YAML files. They are a known
-output limitation, not a clean-output pass.
+minimal example and fails on additional Python or YAML files. That build records
+the known output limitation. Clean output is required in the builds described
+below.
 
 The following **project-level** setting removes those files:
 
@@ -143,7 +150,7 @@ glob = ["__init__.py", "__pycache__/*", "mkdocs_theme.yml"]
 
 Merge these patterns into an existing exclusion configuration if necessary.
 They also exclude documentation assets with these paths. This repository's
-documentation uses the setting; the minimal example keeps a plain theme
+documentation uses the setting. The minimal example keeps a plain theme
 selection so the check continues to reproduce the original behaviour. The check
 also rebuilds that example with the exclusions and requires clean output from
 both this build and Tarn's documentation.
@@ -159,10 +166,11 @@ installed-wheel checks with Zensical 0.0.74:
   filters effective assets, including theme resources. The project-level
   workaround was verified with a built wheel.
 
-The packaged theme's defaults are merged into `project.theme`, so they cannot
-set `project.plugins.exclude` for consuming projects. There is no automatic
-package-level fix in this batch. Avoid altering Python module metadata or
-monkey-patching Zensical to change its asset handling.
+The packaged theme supplies defaults under `project.theme`, while the exclusion
+plugin belongs to the consuming project's configuration. Each site therefore
+needs to set these exclusions itself. Keep the workaround in that configuration
+rather than altering Python module metadata or monkey-patching Zensical's asset
+handling.
 
 ## Python maintenance checks
 

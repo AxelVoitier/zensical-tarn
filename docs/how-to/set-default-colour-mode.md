@@ -1,8 +1,8 @@
 # Choose the default colour mode
 
-Start new visitors in light or dark mode regardless of their system preference,
-while keeping the toggle that lets them choose either mode. Tarn follows the system
-preference by default. This override applies only to your site.
+Choose light or dark mode as the starting point for new visitors to your site,
+while keeping the toggle that lets them choose either mode. This overrides Tarn's
+default of following the visitor's system preference.
 
 ## Set the palette order
 
@@ -11,8 +11,9 @@ Add one of the following configurations to `zensical.toml`, after your existing
 replace that definition with the selected configuration.
 
 The first entry sets the initial mode: `default` is light and `slate` is dark.
-Omit `media` from both entries so the system preference does not select the
-initial mode. The `custom` primary and accent settings retain Tarn's colours.
+Leaving `media` out of both entries makes their order determine the initial mode
+regardless of system preference. The `custom` primary and accent settings retain
+Tarn's colours.
 
 === "Light first"
 
@@ -48,9 +49,9 @@ initial mode. The `custom` primary and accent settings retain Tarn's colours.
 
 !!! note "Saved choices take precedence"
 
-    A reader's choice of dark or light mode is remembered in that browser and takes
-    precedence on later visits. An existing saved choice still applies after this
-    configuration change.
+    The browser remembers a reader's choice of dark or light mode and uses it on
+    later visits, including after you change this configuration. Check the new
+    initial mode in a browser session with no saved choice.
 
 ## Check the initial mode
 

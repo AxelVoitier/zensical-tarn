@@ -1,9 +1,8 @@
 # Adjust a colour
 
-To change a colour on your site, override its CSS custom property in your own
-stylesheet. A custom property is a named value such as `--tarn-inline-ink`.
-
-As an example here, we will change the text colour of inline code in light mode in an existing Tarn site.
+Override a CSS custom property in your own stylesheet to change a colour on an
+existing Tarn site. This example changes the text colour of inline code in light
+mode through `--tarn-inline-ink`, the named value that controls that colour.
 
 ## Add the colour override
 
@@ -15,8 +14,8 @@ Create `docs/stylesheets/extra.css`, or add this rule to that file if it exists:
 }
 ```
 
-The `default` selector applies the override only in light mode. For a separate
-dark-mode colour, add another rule with `data-md-color-scheme="slate"` and a
+The `default` selector limits the override to light mode. To choose a separate
+dark-mode colour, add another rule with `data-md-color-scheme="slate"`, using a
 colour suited to its background.
 
 ## Load the stylesheet
@@ -28,9 +27,9 @@ Add the stylesheet path to `extra_css` in your existing `[project]` table:
 extra_css = ["stylesheets/extra.css"]
 ```
 
-If you already have `extra_css`, append `"stylesheets/extra.css"` to that list.
-Keep its existing entries, and add your override last. Do not create a second
-`[project]` table.
+If `extra_css` already exists, keep its entries and append
+`"stylesheets/extra.css"` so your override loads last. Edit the existing
+`[project]` table rather than creating a second one.
 
 ## Preview the change
 
@@ -40,12 +39,10 @@ Add an inline code example to a Markdown page:
 Run `example` to continue.
 ```
 
-Run `zensical serve` and open that page in light mode. The word `example` uses
-`#5b2a7a` on the existing inline-code background. Switch to dark mode to confirm
-that it still uses Tarn's dark-mode colour.
-
-Inline code outside links uses your colour in light mode. Code blocks retain
-their existing colours.
+Run `zensical serve` and open that page in light mode. The word `example` should
+use `#5b2a7a` on the existing inline-code background, as will other inline code
+outside links. Code blocks retain their existing colours. Switch to dark mode
+to confirm that the inline code still uses Tarn's dark-mode colour.
 
 ## Check the contrast
 
@@ -59,10 +56,9 @@ colours for you:
 | Background | `#d9d3cc` | Tarn's default light-mode `--tarn-inline-bg` |
 
 Read the Contrast Ratio and the WCAG AA result under Normal Text. The ratio
-must be at least 4.5:1. This pair gives about 6.87:1 and passes that check.
-For another colour, replace the foreground value in the
-checker. If you also change the background or dark mode, check those actual
-colour pairs separately.
+must be at least 4.5:1, and this pair passes at about 6.87:1. When choosing another
+colour, replace the foreground value in the checker. If you also change the
+background or dark mode, check each actual colour pair separately.
 
 Choose other variables from [CSS custom properties](../reference/css-properties.md).
 See [Choose the default colour mode](set-default-colour-mode.md) to change the

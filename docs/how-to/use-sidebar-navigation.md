@@ -4,9 +4,9 @@ Tarn puts top-level sections in header tabs by default. Use a sidebar to keep
 those sections and their pages together in one navigation list.
 
 In your site's `zensical.toml`, replace `navigation.tabs` with
-`navigation.sections` in `[project.theme].features`. If you use Tarn's default
-features, use this complete list. Update the existing `[project.theme]` table
-if it is already present:
+`navigation.sections` in `[project.theme].features`. For a site using Tarn's
+default features, the complete list becomes the following. Merge it into your
+existing `[project.theme]` table:
 
 ```toml title="zensical.toml"
 [project.theme]
@@ -19,15 +19,15 @@ features = [
 
 !!! note "Keep the other features"
 
-    Setting `features` replaces the theme's whole list. It does not append to
-    that list. Keep `navigation.indexes`, plus any additional features
-    your project uses. See [Configuration](../reference/configuration.md#zensical-defaults-supplied-by-tarn)
+    Setting `features` replaces the theme's whole list, so include
+    `navigation.indexes` and any additional features your project uses. See
+    [Configuration](../reference/configuration.md#zensical-defaults-supplied-by-tarn)
     for the theme defaults.
 
 Run `zensical serve` from your site directory and open the preview at desktop
-width. Make sure that the header tabs disappear and the top-level sections
-appear in the sidebar. With Tarn's navigation decoration enabled, the sidebar
-follows the same rules as the tabs:
+width. The top-level sections should now appear in the sidebar in place of the
+header tabs. With Tarn's navigation decoration enabled, the sidebar follows the
+same rules as the tabs:
 
 - Each Diátaxis section's heading has a dot in its colour.
 - Secondary sections, such as About and Contributing, use quieter text below a hairline.

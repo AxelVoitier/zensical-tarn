@@ -1,8 +1,8 @@
 # Section folders
 
-Tarn classifies page URLs to choose automatic badges and navigation decoration.
-The same default aliases apply to page badges, navigation tabs and the sidebar.
-Navigation titles do not affect classification.
+Tarn uses the first segment of a page URL to choose its automatic badge and
+navigation decoration. The same default aliases apply to page badges, navigation
+tabs and the sidebar, regardless of their navigation titles.
 
 ## Default aliases
 
@@ -35,29 +35,29 @@ its first segment.
 
 ## Navigation classification
 
-A directly linked page uses its own URL. A navigation section uses its selected
-index when `navigation.indexes` is enabled, or its first child otherwise.
+A navigation entry takes its classification from the page it links to. For a
+directly linked page, Tarn uses that page's URL. For a section, it uses the
+selected index when `navigation.indexes` is enabled, or the first child otherwise.
 If that child is another section, Tarn follows the first linked descendant.
-Tab navigation repeats index selection within nested sections.
-The resulting page URL determines the section's classification, even when its
-navigation title or other descendants suggest a different type.
+Tab navigation repeats index selection within nested sections. The resulting
+page URL determines the section's classification, even when its navigation
+title or other descendants suggest a different type.
 
 External navigation links always use `secondary`. Tarn does not classify them
 by their target URL's folders.
 
 ## Overrides and switches
 
-[`project.extra.tarn.sections`](configuration.md#section-classifications)
-overrides individual aliases. Unspecified aliases retain their defaults.
-An unknown segment defaults to `secondary`. An invalid classification in an
-explicit mapping falls back to `primary`.
+The [`project.extra.tarn.sections`](configuration.md#section-classifications)
+table replaces individual aliases while retaining defaults for the others.
+Segments without a default or an override use `secondary`. An explicit mapping
+with an invalid classification instead falls back to `primary`.
 See [Name your sections](../how-to/name-sections.md) for mapping examples.
 
 An explicit [`tarn.type`](configuration.md#page-front-matter) overrides only
 that page's badge. A page in a secondary section can therefore display a badge.
 See [Set or remove a page's badge](../how-to/set-page-type.md).
 
-Under `project.extra.tarn`, `enabled = false` disables both badges and navigation
-decoration. `badges = false` hides only badges, and `navigation = false` hides
-only navigation decoration. Page metadata and section mappings cannot override
-a disabled switch.
+The switches under `project.extra.tarn` take precedence over page metadata and
+section mappings. Setting `enabled = false` disables both badges and navigation
+decoration. To hide only one, set `badges = false` or `navigation = false`.
