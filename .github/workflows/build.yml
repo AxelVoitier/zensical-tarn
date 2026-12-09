@@ -48,7 +48,7 @@ defaults:
 env:
   # Hand-bumped pins (Dependabot does not see these). Keep release.yml's copies in sync.
   PYTHON_VERSION: "3.14.6"
-  UV_VERSION: "0.11.32"
+  UV_VERSION: "0.13.12"
   DEFAULT_BUILD_COOLDOWN_DAYS: "7"
   # Tool pins: exact versions; the resolution cutoff freezes transitive choices.
   TOOLS_EXCLUDE_NEWER: "2026-11-01T00:00:00Z"
