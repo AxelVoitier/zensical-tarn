@@ -52,7 +52,7 @@ env:
   DEFAULT_BUILD_COOLDOWN_DAYS: "7"
   # Tool pins: exact versions; the resolution cutoff freezes transitive choices.
   TOOLS_EXCLUDE_NEWER: "2026-11-01T00:00:00Z"
-  CYCLONEDX_BOM: "cyclonedx-bom==7.6.0"
+  CYCLONEDX_BOM: "cyclonedx-bom==9.0.2"
   UV_NO_CONFIG: "1" # never read uv.toml / [tool.uv] from the project checkout
 
 jobs:
