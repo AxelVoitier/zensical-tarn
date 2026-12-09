@@ -26,7 +26,7 @@ defaults:
 env:
   # Hand-bumped pins (Dependabot does not see these). Keep in sync with build.yml.
   PYTHON_VERSION: "3.14.6"
-  UV_VERSION: "0.11.32"
+  UV_VERSION: "0.13.12"
   TOOLS_EXCLUDE_NEWER: "2026-11-01T00:00:00Z"
   PYPI_ATTESTATIONS: "pypi-attestations==0.0.32"
   UV_NO_CONFIG: "1"
