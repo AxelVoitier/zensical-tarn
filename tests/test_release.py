@@ -1,6 +1,6 @@
 # Copyright 2026 Axel Voitier
 #
-# spell-checker:ignore gpgsign nonmatching
+# spell-checker:ignore gpgsign
 # Keep the existing unittest framework and scripts-path bootstrap.
 # ruff: noqa: PT009, PT027, INP001, E402
 # Tests create local Git fixtures and exercise errors without changing the real checkout.
@@ -21,7 +21,6 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from check_release import git, inspect_archives, verify_tag
-from prepare_release import artifact_hashes, check_toolchain, prepare
 
 
 class ReleaseTagChecks(unittest.TestCase):
@@ -199,61 +198,6 @@ class ReleaseArtifactChecks(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('--require-tag requires --tag', result.stderr)
-
-    def test_version_overrides_are_rejected_before_building(self) -> None:
-        """Keep pretend versions from bypassing the Git version source."""
-        with (
-            patch.dict('os.environ', {'SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ZENSICAL_TARN': '1.0.0'}),
-            self.assertRaisesRegex(ValueError, 'version overrides'),
-        ):
-            check_toolchain(ROOT)
-
-    def test_hashes_include_both_archive_bytes(self) -> None:
-        """Detect a changed wheel or source archive instead of trusting filenames."""
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            wheel = root / 'theme.whl'
-            source = root / 'theme.tar.gz'
-            wheel.write_bytes(b'wheel')
-            source.write_bytes(b'source')
-            before = artifact_hashes(root)
-            source.write_bytes(b'changed source')
-            self.assertNotEqual(before, artifact_hashes(root))
-            source.unlink()
-            with self.assertRaisesRegex(ValueError, 'exactly one'):
-                artifact_hashes(root)
-
-    def test_nonmatching_builds_never_create_release_output(self) -> None:
-        """Keep artifacts private until reproducibility and CI comparisons pass."""
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            first, second = root / 'first', root / 'second'
-            for output in (first, second):
-                output.mkdir()
-                (output / 'theme.whl').write_bytes(b'wheel')
-                (output / 'theme.tar.gz').write_bytes(b'source')
-            (second / 'theme.whl').write_bytes(b'changed wheel')
-            destination = root / 'release'
-            with (
-                patch('prepare_release.check_toolchain', return_value={}),
-                patch('prepare_release.source_version', return_value='1.0.0'),
-                patch('prepare_release.verify_tag', return_value={'source_date_epoch': 1}),
-                patch('prepare_release.release_blockers', return_value=[]),
-                patch('prepare_release.build_once', side_effect=[first, second]),
-                self.assertRaisesRegex(ValueError, 'Independent builds differ'),
-            ):
-                prepare(root, 'v1.0.0', destination)
-            self.assertFalse(destination.exists())
-            with (
-                patch('prepare_release.check_toolchain', return_value={}),
-                patch('prepare_release.source_version', return_value='1.0.0'),
-                patch('prepare_release.verify_tag', return_value={'source_date_epoch': 1}),
-                patch('prepare_release.release_blockers', return_value=[]),
-                patch('prepare_release.build_once', return_value=first),
-                self.assertRaisesRegex(ValueError, 'CI-tested artifacts'),
-            ):
-                prepare(root, 'v1.0.0', destination, tested=second)
-            self.assertFalse(destination.exists())
 
 
 if __name__ == '__main__':

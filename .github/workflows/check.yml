@@ -1,12 +1,12 @@
 name: Package checks
 
 on:
-  # PRs and contributor branches never start checks automatically. Review first.
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - '.github/workflows/check.yml'
-      - '.github/workflows/release-preparation.yml'
+      - '.github/workflows/build.yml'
       - '.gitignore'
       - 'pyproject.toml'
       - 'release-review.toml'
@@ -21,80 +21,98 @@ on:
       - 'screenshots/**'
       - 'scripts/**'
       - 'tests/**'
+  pull_request:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        description: "Exact commit or tag to check; defaults to the triggering commit"
-        required: false
-        type: string
-        default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  # A caller has its own workflow name: keep its checks separate from push runs
-  # and from the caller's outer concurrency group to avoid self-cancellation.
-  group: package-checks-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  group: package-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  build:
+    uses: $/.github/workflows/build.yml # $/ = this repository at the running commit
+    # GitHub validates permission requests even for skipped attestation jobs.
+    # Each called job narrows these grants; attest: false skips the signing jobs.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    with:
+      attest: false
+
   check:
+    needs: build
     runs-on: ubuntu-latest
+    permissions: {}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    env:
+      SDIST: ${{ needs.build.outputs.sdist-name }}
+      SDIST_SHA256: ${{ needs.build.outputs.sdist-sha256 }}
+      WHEEL: ${{ needs.build.outputs.wheel-name }}
+      WHEEL_SHA256: ${{ needs.build.outputs.wheel-sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0
+          fetch-depth: 0 # The archive checker resolves the expected version from Git tags.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdist
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel
+          path: dist
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install "pip>=25.1"
-      - run: python -m pip install --group release
-      - name: Set the build timestamp from the source commit
-        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
-      - run: python scripts/build_css.py --check
-      - run: python -m unittest discover -s tests -v
-      # The default build creates an sdist, then builds the wheel from that archive.
-      - run: python -m build --no-isolation
-      - run: python -m twine check --strict dist/*
-      - run: python scripts/check_release.py --strict --report release-report.json
-      - run: python -m pip install dist/*.whl
-      - run: python scripts/check_package.py
-      - run: python scripts/check_config.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.python == '3.12'
-        with:
-          name: dist
-          path: dist/*
-          if-no-files-found: error
+      - name: Verify the shared build and test the installed wheel
+        run: |
+          printf '%s  dist/%s\n' "$SDIST_SHA256" "$SDIST" "$WHEEL_SHA256" "$WHEEL" | sha256sum --strict -c -
+
+          python -m pip install "pip>=25.1"
+          python -m pip install --group package-checks
+          python -m twine check --strict "dist/$SDIST" "dist/$WHEEL"
+          python scripts/check_release.py --strict --dist dist
+          python -m pip install "dist/$WHEEL"
+
+          python scripts/build_css.py --check
+          python -m unittest discover -s tests -v
+          python scripts/check_package.py
+          python scripts/check_config.py
 
   browser:
+    needs: build
     runs-on: ubuntu-latest
+    permissions: {}
     timeout-minutes: 20
+    env:
+      WHEEL: ${{ needs.build.outputs.wheel-name }}
+      WHEEL_SHA256: ${{ needs.build.outputs.wheel-sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel
+          path: wheelhouse
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install build playwright
-      - name: Set the build timestamp from the source commit
-        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
-      - run: python -m build --wheel
-      - run: python -m pip install dist/*.whl
-      - run: python -m playwright install --with-deps chromium
-      - run: python scripts/check_browser.py --artifacts browser-artifacts
+      - name: Test the installed wheel in Chromium
+        run: |
+          printf '%s  wheelhouse/%s\n' "$WHEEL_SHA256" "$WHEEL" | sha256sum --strict -c -
+
+          python -m pip install "wheelhouse/$WHEEL" playwright
+          python -m playwright install --with-deps chromium
+          python scripts/check_browser.py --artifacts browser-artifacts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
