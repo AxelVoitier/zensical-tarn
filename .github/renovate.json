@@ -68,7 +68,8 @@
         "uv",
         "astral-sh/uv"
       ],
-      "minimumReleaseAge": "7 days"
+      "minimumReleaseAge": "7 days",
+      "internalChecksFilter": "strict"
     },
     {
       "description": "Release Python is maintained manually after checking age and pinned uv availability.",
