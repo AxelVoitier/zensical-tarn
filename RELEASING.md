@@ -8,6 +8,25 @@ exact source, upload its archives to TestPyPI, then promote the same files to
 PyPI after review. The maintainer runs each upload command. CI has no package
 upload credentials. Documentation deployment is separate.
 
+## Maintain release-pipeline Python
+
+The installed GitHub release pipeline uses `PYTHON_VERSION` in
+`.github/workflows/build.yml` and `.github/workflows/release.yml`. Update these
+values manually and together. Renovate excludes release Python from automated
+updates. Documentation Python in `docs.yml` and browser Python in `check.yml`
+remain eligible for separate Renovate updates and need their own review.
+
+Before changing release Python, check the exact stable version's release date on
+[Python.org](https://www.python.org/downloads/) and require at least seven full
+days. With the exact `UV_VERSION` pinned in both workflows, run
+`uv python install VERSION` using a fresh `UV_PYTHON_INSTALL_DIR` on the release
+runner's operating system and architecture. Confirm that
+`uv run --no-project --python VERSION python --version` reports that exact version
+with the same installation directory. Record the release-date source and the
+installation result in the change description. If installation fails, retain the
+current Python pin or review a uv update separately. Leave the documentation,
+browser and supported-test-matrix interpreters unchanged in this update.
+
 ## Prerequisites
 
 Install [Hatch](https://hatch.pypa.io/latest/install/). Its `doc` environment

@@ -15,18 +15,6 @@
         "/(^|[/])(template[/]_github|[.]github)[/]workflows[/](build|release)[.]yml$/"
       ],
       "matchStrings": [
-        "PYTHON_VERSION: \"(?<currentValue>[0-9.]+)\""
-      ],
-      "depNameTemplate": "python",
-      "datasourceTemplate": "python-version",
-      "versioningTemplate": "python"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/(^|[/])(template[/]_github|[.]github)[/]workflows[/](build|release)[.]yml$/"
-      ],
-      "matchStrings": [
         "UV_VERSION: \"(?<currentValue>[0-9.]+)\""
       ],
       "depNameTemplate": "uv",
@@ -81,6 +69,23 @@
         "astral-sh/uv"
       ],
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Release Python is maintained manually after checking age and pinned uv availability.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        "template/_github/workflows/build.yml",
+        "template/_github/workflows/release.yml",
+        ".github/workflows/build.yml",
+        ".github/workflows/release.yml"
+      ],
+      "enabled": false,
+      "matchPackageNames": [
+        "python",
+        "actions/python-versions"
+      ]
     }
   ],
   "github-actions": {
