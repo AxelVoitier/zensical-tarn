@@ -1,0 +1,73 @@
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+name: Release tool preflight
+
+on:
+  workflow_call:
+
+permissions: {}
+
+env:
+  UV_NO_CONFIG: "1"
+  UV_PYTHON_PREFERENCE: only-managed
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+      # Read only literal pins from the workflows that will use these tools.
+      # No package files or checkout scripts are executed.
+      - name: Read effective release pins
+        id: pins
+        shell: bash
+        run: |
+          python3 -I - <<'PYTHON'
+          import os
+          import re
+          from pathlib import Path
+
+          def pins(name):
+              text = Path(f".github/workflows/{name}.yml").read_text()
+              block = re.search(r"(?m)^env:\n((?:[ \t].*\n|\n)*)", text)
+              if block is None:
+                  raise SystemExit(f"::error::{name}.yml has no workflow env pins")
+              return dict(re.findall(r'^  ([A-Z_]+): "([^"\n]+)"(?: *#.*)?$', block[1], re.M))
+
+          build, release = pins("build"), pins("release")
+          shared = ("PYTHON_VERSION", "UV_VERSION", "TOOLS_EXCLUDE_NEWER")
+          for key in shared:
+              if not build.get(key) or build[key] != release.get(key):
+                  raise SystemExit(f"::error::Keep {key} identical in build.yml and release.yml")
+          values = {key: build[key] for key in shared}
+          for source, key in ((build, "CYCLONEDX_BOM"), (release, "PYPI_ATTESTATIONS")):
+              if not source.get(key):
+                  raise SystemExit(f"::error::Missing literal release-tool pin {key}")
+              values[key] = source[key]
+          for destination in ("GITHUB_ENV", "GITHUB_OUTPUT"):
+              with open(os.environ[destination], "a") as output:
+                  for key, value in values.items():
+                      print(f"{key}={value}", file=output)
+          PYTHON
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ steps.pins.outputs.UV_VERSION }}
+          enable-cache: false
+      - name: Resolve and launch release tools
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          fail() {
+            echo "::error::Release-tool preflight failed: PYTHON_VERSION=$PYTHON_VERSION, TOOLS_EXCLUDE_NEWER=$TOOLS_EXCLUDE_NEWER, $CYCLONEDX_BOM, $PYPI_ATTESTATIONS. Check the managed Python pin and resolver error above; if the cutoff excludes a pinned tool or its dependencies, review the cutoff with the tool update."
+            exit 1
+          }
+          trap fail ERR
+          uv python install "$PYTHON_VERSION"
+          uvx --python "$PYTHON_VERSION" --exclude-newer "$TOOLS_EXCLUDE_NEWER" --from "$CYCLONEDX_BOM" cyclonedx-py --help
+          uvx --python "$PYTHON_VERSION" --exclude-newer "$TOOLS_EXCLUDE_NEWER" --from "$PYPI_ATTESTATIONS" pypi-attestations --help

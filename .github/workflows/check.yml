@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/check.yml'
       - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/release-tools.yml'
       - '.gitignore'
       - 'pyproject.toml'
       - 'release-review.toml'
@@ -31,7 +33,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  release-tools:
+    uses: $/.github/workflows/release-tools.yml
+    permissions:
+      contents: read
+
   build:
+    needs: release-tools
     uses: $/.github/workflows/build.yml # $/ = this repository at the running commit
     # GitHub validates permission requests even for skipped attestation jobs.
     # Each called job narrows these grants; attest: false skips the signing jobs.

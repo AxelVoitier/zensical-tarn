@@ -24,8 +24,13 @@ check requires a wheel installation outside the checkout; an editable install
 does not verify which files would reach users.
 
 CI runs these checks on Python 3.11, 3.12, 3.13, 3.14, and 3.15 for relevant
-pushes to `main`, or when invoked manually. PRs and contributor branch pushes
-do not trigger checks automatically. Documentation-only changes run the docs
+pushes to `main`, release tags, pull requests, or when invoked manually.
+The shared `release-tools.yml` preflight must pass before the package build.
+It installs the managed Python pin and resolves and launches both release tools
+using the pins in `build.yml` and `release.yml`. An incompatible pin or stale
+resolution cutoff fails with the effective pins in the diagnostic. The release
+also requires this unprivileged check before TestPyPI publication; post-upload
+byte and provenance checks still run. Documentation-only changes run the docs
 workflow instead. New runs cancel older runs on the same branch.
 The manual release
 preparation workflow calls the same checks and inspects the tested Python 3.12

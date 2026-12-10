@@ -282,6 +282,12 @@ jobs:
           echo "ci-runs=$ci_runs" >> "$GITHUB_OUTPUT"
 
   # build-sdist -> attest-sdist -> build-wheel -> attest-wheel; sbom -> attest-sbom. Each inner job narrows these grants.
+  release-tools:
+    needs: origin-check
+    uses: $/.github/workflows/release-tools.yml
+    permissions:
+      contents: read
+
   build:
     needs: origin-check
     uses: $/.github/workflows/build.yml # $/ = this repository at the running commit
@@ -296,7 +302,7 @@ jobs:
   # Uploads exactly the built bytes to TestPyPI through the trusted publisher, with PEP 740 attestations.
   # Holds the OIDC token, so it runs no package code and has no checkout.
   publish-testpypi:
-    needs: [origin-check, build]
+    needs: [origin-check, build, release-tools]
     runs-on: ubuntu-latest
     environment: testpypi
     permissions:
