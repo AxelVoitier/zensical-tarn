@@ -24,11 +24,9 @@ defaults:
     shell: bash # bash -eo pipefail
 
 env:
-  # Hand-bumped pins (Dependabot does not see these). Keep in sync with build.yml.
+  # Exact runner pins. Keep in sync with build.yml.
   PYTHON_VERSION: "3.14.6"
   UV_VERSION: "0.13.12"
-  TOOLS_EXCLUDE_NEWER: "2026-12-02T00:00:00Z"
-  PYPI_ATTESTATIONS: "pypi-attestations==0.0.32"
   UV_NO_CONFIG: "1"
 
 jobs:
@@ -517,13 +515,35 @@ jobs:
             provenance_sha256=$(sha256sum "$provenance" | cut -d' ' -f1)
             echo "$kind-provenance-sha256=$provenance_sha256" >> "$GITHUB_OUTPUT"
           done
+      - name: Read locked release-tool inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/release-tools/pyproject.toml
+            /.github/release-tools/uv.lock
+          path: release-tool-inputs
       # First third-party code in this job (a pinned tool doing this step's job): nothing after this produces evidence.
       # Proves: the PEP 740 signatures are valid for the downloaded files.
       - name: Verify the PEP 740 provenance signatures
         run: |
+          # Copy only declarative inputs into a project isolated from the package checkout.
+          tool_project=$(mktemp -d "$RUNNER_TEMP/release-tools.XXXXXX")
+          cp release-tool-inputs/.github/release-tools/{pyproject.toml,uv.lock} "$tool_project/"
+          # An explicit config file prevents user/system/project configuration discovery.
+          python3 -I - "$tool_project" <<'PYTHON'
+          import json, pathlib, sys, tomllib
+          project = pathlib.Path(sys.argv[1])
+          settings = tomllib.loads((project / "pyproject.toml").read_text())["tool"]["uv"]
+          (project / "uv.toml").write_text("exclude-newer = " + json.dumps(settings["exclude-newer"]) + "\n")
+          PYTHON
+          UV_NO_CONFIG=0 UV_PROJECT_ENVIRONMENT="$tool_project/venv" \
+            uv sync --directory "$tool_project" --config-file "$tool_project/uv.toml" --locked --no-build --no-install-project \
+              --no-default-groups --group verify --python "$PYTHON_VERSION"
           for file in "$SDIST" "$WHEEL"; do
-            uvx --python "$PYTHON_VERSION" --exclude-newer "$TOOLS_EXCLUDE_NEWER" --from "$PYPI_ATTESTATIONS" \
-              pypi-attestations verify pypi --repository "https://github.com/$GITHUB_REPOSITORY" \
+            "$tool_project/venv/bin/pypi-attestations" verify pypi --repository "https://github.com/$GITHUB_REPOSITORY" \
               --provenance-file "prov/$file.pypi-provenance.json" "dl/$file"
           done
       # Proves: the wheel installs (hash-pinned, from the index under test) with its dependencies from PyPI, consistently.

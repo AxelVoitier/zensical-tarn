@@ -26,12 +26,13 @@ does not verify which files would reach users.
 CI runs these checks on Python 3.11, 3.12, 3.13, 3.14, and 3.15 for relevant
 pushes to `main`, release tags, pull requests, or when invoked manually.
 The shared `release-tools.yml` preflight must pass before the package build.
-It installs the managed Python pin and resolves and launches both release tools
-using the pins in `build.yml` and `release.yml`. An incompatible pin or stale
-resolution cutoff fails with the effective pins in the diagnostic. The release
+It installs the managed Python pin and launches both release tools from the
+committed `.github/release-tools/` manifest and uv lock, using locked, wheel-only
+installations. An incompatible pin, inconsistent manifest and lock, or missing
+compatible wheel fails the preflight. The release
 also requires this unprivileged check before TestPyPI publication; post-upload
-byte and provenance checks still run. Documentation-only changes run the docs
-workflow instead. New runs cancel older runs on the same branch.
+byte and provenance checks still run. Documentation-only branch pushes run the docs
+workflow instead of package CI. Release tags still run package CI. New runs cancel older runs on the same branch.
 The manual release
 preparation workflow calls the same checks and inspects the tested Python 3.12
 artifacts without publishing them. The documentation workflow deploys the main

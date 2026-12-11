@@ -5,7 +5,8 @@
   ],
   "enabledManagers": [
     "github-actions",
-    "custom.regex"
+    "custom.regex",
+    "pep621"
   ],
   "automerge": false,
   "customManagers": [
@@ -34,30 +35,6 @@
       "packageNameTemplate": "astral-sh/uv",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/(^|[/])(template[/]_github|[.]github)[/]workflows[/]build[.]yml$/"
-      ],
-      "matchStrings": [
-        "CYCLONEDX_BOM: \"cyclonedx-bom==(?<currentValue>[0-9.]+)\""
-      ],
-      "depNameTemplate": "cyclonedx-bom",
-      "datasourceTemplate": "pypi",
-      "versioningTemplate": "pep440"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/(^|[/])(template[/]_github|[.]github)[/]workflows[/]release[.]yml$/"
-      ],
-      "matchStrings": [
-        "PYPI_ATTESTATIONS: \"pypi-attestations==(?<currentValue>[0-9.]+)\""
-      ],
-      "depNameTemplate": "pypi-attestations",
-      "datasourceTemplate": "pypi",
-      "versioningTemplate": "pep440"
     }
   ],
   "packageRules": [
@@ -68,7 +45,25 @@
         "uv",
         "astral-sh/uv"
       ],
-      "minimumReleaseAge": "7 days"
+      "minimumReleaseAge": "7 days",
+      "internalChecksFilter": "strict"
+    },
+    {
+      "description": "Limit native Python dependency maintenance to the release-tool project.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchFileNames": [
+        "template/_github/release-tools/pyproject.toml",
+        ".github/release-tools/pyproject.toml"
+      ],
+      "enabled": true
     },
     {
       "description": "Release Python is maintained manually after checking age and pinned uv availability.",
@@ -86,11 +81,26 @@
         "python",
         "actions/python-versions"
       ]
+    },
+    {
+      "description": "Release Python remains a manual policy decision, including the tool-project interpreter range.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchDepTypes": [
+        "requires-python"
+      ],
+      "enabled": false
     }
   ],
   "github-actions": {
     "managerFilePatterns": [
       "/(^|[/])template[/]_github[/]workflows[/].+[.]ya?ml$/"
+    ]
+  },
+  "pep621": {
+    "managerFilePatterns": [
+      "/(^|[/])(template[/]_github|[.]github)[/]release-tools[/]pyproject[.]toml$/"
     ]
   }
 }

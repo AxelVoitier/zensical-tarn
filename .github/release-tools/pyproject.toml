@@ -1,0 +1,12 @@
+[project]
+name = "secure-release-tools"
+version = "0.0.0"
+requires-python = "==3.14.*"
+
+[dependency-groups]
+verify = ["pypi-attestations==0.0.32"]
+sbom = ["cyclonedx-bom==9.0.2"]
+
+[tool.uv]
+exclude-newer = "7 days"
+package = false

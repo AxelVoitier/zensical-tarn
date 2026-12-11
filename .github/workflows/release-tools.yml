@@ -41,15 +41,11 @@ jobs:
               return dict(re.findall(r'^  ([A-Z_]+): "([^"\n]+)"(?: *#.*)?$', block[1], re.M))
 
           build, release = pins("build"), pins("release")
-          shared = ("PYTHON_VERSION", "UV_VERSION", "TOOLS_EXCLUDE_NEWER")
+          shared = ("PYTHON_VERSION", "UV_VERSION")
           for key in shared:
               if not build.get(key) or build[key] != release.get(key):
                   raise SystemExit(f"::error::Keep {key} identical in build.yml and release.yml")
           values = {key: build[key] for key in shared}
-          for source, key in ((build, "CYCLONEDX_BOM"), (release, "PYPI_ATTESTATIONS")):
-              if not source.get(key):
-                  raise SystemExit(f"::error::Missing literal release-tool pin {key}")
-              values[key] = source[key]
           for destination in ("GITHUB_ENV", "GITHUB_OUTPUT"):
               with open(os.environ[destination], "a") as output:
                   for key, value in values.items():
@@ -59,15 +55,39 @@ jobs:
         with:
           version: ${{ steps.pins.outputs.UV_VERSION }}
           enable-cache: false
+      # Proves: tools use only the committed data at this workflow revision, without package code.
+      - name: Read locked release-tool inputs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/release-tools/pyproject.toml
+            /.github/release-tools/uv.lock
+          path: release-tool-inputs
+      # Proves: manifest and lock agree and both tools launch from wheels on the pinned Python.
       - name: Resolve and launch release tools
         shell: bash
-        working-directory: ${{ runner.temp }}
         run: |
           fail() {
-            echo "::error::Release-tool preflight failed: PYTHON_VERSION=$PYTHON_VERSION, TOOLS_EXCLUDE_NEWER=$TOOLS_EXCLUDE_NEWER, $CYCLONEDX_BOM, $PYPI_ATTESTATIONS. Check the managed Python pin and resolver error above; if the cutoff excludes a pinned tool or its dependencies, review the cutoff with the tool update."
+            echo "::error::Release-tool preflight failed: PYTHON_VERSION=$PYTHON_VERSION. Review the release-tool manifest and uv.lock together, and check the locked wheel-only sync error above."
             exit 1
           }
           trap fail ERR
           uv python install "$PYTHON_VERSION"
-          uvx --python "$PYTHON_VERSION" --exclude-newer "$TOOLS_EXCLUDE_NEWER" --from "$CYCLONEDX_BOM" cyclonedx-py --help
-          uvx --python "$PYTHON_VERSION" --exclude-newer "$TOOLS_EXCLUDE_NEWER" --from "$PYPI_ATTESTATIONS" pypi-attestations --help
+          # Copy only declarative inputs into a project isolated from the package checkout.
+          tool_project=$(mktemp -d "$RUNNER_TEMP/release-tools.XXXXXX")
+          cp release-tool-inputs/.github/release-tools/{pyproject.toml,uv.lock} "$tool_project/"
+          # An explicit config file prevents user/system/project configuration discovery.
+          python3 -I - "$tool_project" <<'PYTHON'
+          import json, pathlib, sys, tomllib
+          project = pathlib.Path(sys.argv[1])
+          settings = tomllib.loads((project / "pyproject.toml").read_text())["tool"]["uv"]
+          (project / "uv.toml").write_text("exclude-newer = " + json.dumps(settings["exclude-newer"]) + "\n")
+          PYTHON
+          UV_NO_CONFIG=0 UV_PROJECT_ENVIRONMENT="$tool_project/venv" \
+            uv sync --directory "$tool_project" --config-file "$tool_project/uv.toml" --locked --no-build --no-install-project \
+              --no-default-groups --all-groups --python "$PYTHON_VERSION"
+          "$tool_project/venv/bin/cyclonedx-py" --help
+          "$tool_project/venv/bin/pypi-attestations" --help
