@@ -9,6 +9,7 @@ on:
       - '.github/workflows/build.yml'
       - '.github/workflows/release.yml'
       - '.github/workflows/release-tools.yml'
+      - '.github/release-tools/**'
       - '.gitignore'
       - 'pyproject.toml'
       - 'release-review.toml'
