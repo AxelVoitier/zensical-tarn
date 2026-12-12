@@ -15,7 +15,7 @@
 
 """Build example sites outside the checkout using an installed Tarn wheel.
 
-Known package-file copying in Zensical 0.0.74 is reported explicitly. The
+Known package-file copying in supported Zensical releases is reported explicitly. The
 project-level exclusion workaround must produce clean output; new leaks fail.
 """
 
@@ -93,7 +93,7 @@ def inspect_site(site: Path, page: Path, theme: Path, *, clean: bool) -> None:
     if unexpected:
         raise ValueError(f'Package internals in generated site: {sorted(unexpected)}')
     if internals:
-        print(f'KNOWN Zensical 0.0.74 output limitation: {sorted(internals)}', flush=True)
+        print(f'KNOWN Zensical theme-file output limitation: {sorted(internals)}', flush=True)
     print(f'Verified site: {page.relative_to(site)} (clean output required: {clean})', flush=True)
 
 

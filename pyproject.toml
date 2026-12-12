@@ -25,8 +25,8 @@ classifiers = [
   "Topic :: Documentation",
   "Topic :: Software Development :: Documentation",
 ]
-# Navigation partials are checked against this release. Widen after verification.
-dependencies = ["zensical==0.0.74"]
+# Support future 0.1.x patches by policy; verified through 0.1.6.
+dependencies = ["zensical~=0.1.0"]
 
 [project.urls]
 Homepage = "https://github.com/AxelVoitier/zensical-tarn"

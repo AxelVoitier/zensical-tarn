@@ -51,7 +51,7 @@ python -m pip install zensical-tarn
 zensical --version
 ```
 
-Installing Tarn also installs its pinned Zensical dependency. The final command
+Installing Tarn also installs a compatible Zensical version. The final command
 prints the installed Zensical version.
 
 ## 2. Create the project

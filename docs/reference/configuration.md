@@ -9,8 +9,9 @@ The theme selection belongs in `zensical.toml`:
 name = "tarn"
 ```
 
-Tarn requires Python 3.11 or newer and pins Zensical to version 0.0.74.
-Its navigation template overrides are checked against that release.
+Tarn requires Python 3.11 or newer and supports Zensical 0.1.x
+(`zensical~=0.1.0`). Versions 0.1.0–0.1.6 have been tested.
+Its navigation template overrides have been checked against every tested release.
 
 ## Tarn settings
 
@@ -200,9 +201,9 @@ Set `custom_dir = "overrides"` in `project.theme`. Extending Zensical's
 
 ## Generated site files
 
-Zensical 0.0.74 copies theme package files into generated sites, including
+Zensical 0.1.0–0.1.6 copy theme package files into generated sites, including
 `__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
-`mkdocs_theme.yml`. This is a verified limitation of the pinned release.
+`mkdocs_theme.yml`. This limitation is verified across the tested releases.
 Tarn does not remove these files automatically.
 
 The following project-level configuration excludes these paths from the output:

@@ -44,7 +44,7 @@ With Python 3.11 or newer and an active virtual environment, install
 python -m pip install zensical-tarn
 ```
 
-This also installs the pinned Zensical dependency. The package is
+This also installs a compatible Zensical version. The package is
 `zensical-tarn`, and its Zensical theme name is `tarn`:
 
 ```toml title="zensical.toml"

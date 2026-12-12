@@ -122,9 +122,28 @@ overrides with the templates located by `zensical_ui.get_theme_dir()`. It remove
 file comments and Tarn's documented additions. Missing additions and any other
 differences fail with a diff. It needs no network access.
 
-Tarn pins Zensical to 0.0.74, which depends on `zensical-ui==0.0.41`.
-The templates and browser assets ship in that separate UI package. To support another Zensical release, review its templates,
-update the dependency constraint, and run the package checks with that version.
+Tarn supports `zensical~=0.1.0`, including future 0.1.x patches by policy.
+The verified engine/UI pairs are:
+
+| Zensical | Zensical UI |
+| --- | --- |
+| 0.1.0 | 0.0.41 |
+| 0.1.1–0.1.2 | 0.0.42 |
+| 0.1.3 | 0.0.43 |
+| 0.1.4–0.1.5 | 0.0.44 |
+| 0.1.6 | 0.0.45 |
+
+The three copied partial bodies match every UI version in this table. The
+retained MIT licence also matches each tagged UI licence. Future patches are
+supported by default, with compatibility corrections published if needed.
+For every new Zensical release, update all applicable tests and CI matrices.
+If it passes and Tarn has no other changes to publish, keep the added coverage
+on `main` without making a release.
+
+The templates and browser assets ship in that separate UI package. When a new
+Zensical release appears, review its templates and run all applicable package
+and browser checks. Change the dependency constraint when a compatibility
+boundary requires it.
 A matching template comparison alone does not establish browser compatibility.
 
 ## Configuration and browser checks
@@ -163,7 +182,7 @@ directory and builds them in strict mode using the installed wheel. It checks
 the actual stylesheet link and copied CSS, four navigation tab attributes,
 the how-to badge, and generated output for package internals.
 
-Zensical 0.0.74 copies theme files into generated sites, including
+Zensical 0.1.0–0.1.6 copy theme files into generated sites, including
 `__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
 `mkdocs_theme.yml`. The check reports these exact known paths for the unmodified
 minimal example and fails on additional Python or YAML files. They are a known
@@ -185,7 +204,7 @@ both this build and Tarn's documentation.
 
 The original investigation used the tagged Zensical 0.0.72 source below.
 The same output limitation and exclusion workaround are verified by the
-installed-wheel checks with Zensical 0.0.74:
+installed-wheel checks with every Zensical release from 0.1.0 through 0.1.6:
 
 - [Theme directory discovery](https://github.com/zensical/zensical/blob/v0.0.72/python/zensical/config.py)
   uses the entry point module's `__file__`. Moving files to a normal subpackage

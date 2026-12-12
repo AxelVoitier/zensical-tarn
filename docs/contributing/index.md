@@ -11,7 +11,8 @@ a step says otherwise.
 ## Work on the theme
 
 Start with an existing source checkout. You need Python 3.11 or newer and its
-`venv` module. Tarn installs Zensical 0.0.74 as a pinned dependency.
+`venv` module. Tarn installs Zensical from the supported 0.1.x series (`zensical~=0.1.0`).
+Package and browser CI cover every tested engine, currently 0.1.0–0.1.6.
 
 Create and activate a virtual environment with the commands for your terminal:
 
@@ -80,7 +81,7 @@ partial adds the optional Tarn footer credit. Their Tarn additions call helpers
 in `partials/tarn.html`.
 
 When proposing a dependency upgrade, review the new upstream templates and
-update the Zensical pin in `pyproject.toml`. Install that version in your local
+apply the compatibility policy to the dependency range in `pyproject.toml`. Install that version in your local
 environment, then reconcile the copied partials with it. Retain the upstream
 attribution and licence notices.
 
