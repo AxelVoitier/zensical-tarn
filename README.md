@@ -20,7 +20,7 @@ Tarn combines calm colours, legible type and Diátaxis navigation in a restraine
 ## Install
 
 Tarn requires Python 3.11 or newer and supports Zensical 0.1.x
-(`zensical~=0.1.0`). Versions 0.1.0–0.1.6 have been tested.
+(`zensical~=0.1.0`). Versions 0.1.0–0.1.7 have been tested.
 See the [configuration reference](https://axelvoitier.github.io/zensical-tarn/reference/configuration/) for dependency details.
 
 With an active virtual environment, install [Tarn from PyPI](https://pypi.org/project/zensical-tarn/):

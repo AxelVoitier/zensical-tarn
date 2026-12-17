@@ -25,7 +25,7 @@ classifiers = [
   "Topic :: Documentation",
   "Topic :: Software Development :: Documentation",
 ]
-# Support future 0.1.x patches by policy; verified through 0.1.6.
+# Support future 0.1.x patches by policy; verified through 0.1.7.
 dependencies = ["zensical~=0.1.0"]
 
 [project.urls]

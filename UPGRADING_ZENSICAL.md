@@ -2,7 +2,7 @@
 
 ## Goal
 
-Update the engine dependency, reconcile Tarn's copied templates, and verify the
+Evaluate the requested engine, reconcile Tarn's copied templates, and verify the
 installed package and rendered documentation. This procedure is for maintainers
 and AI coding agents working on zensical-tarn. It assumes Bash on Linux or macOS.
 Use equivalent paths and commands on another platform.
@@ -10,6 +10,20 @@ Use equivalent paths and commands on another platform.
 Treat an engine update as local preparation. It does not authorise publication
 to PyPI or TestPyPI, a GitHub release, a tag, a push, a workflow dispatch, or a
 documentation deployment. Those actions need a separate instruction.
+
+## Testing a patch within the supported range
+
+Tarn 1.1.0 accepts `zensical~=0.1.0`. For a new 0.1.x patch, test the
+published Tarn wheel with the exact engine and its required UI in a fresh
+environment before testing changes to Tarn itself.
+
+If the patch passes, keep the dependency range. Update the
+[verified pairs](scripts/README.md#upstream-template-overrides) and both matrices in
+`.github/workflows/check.yml`. Move the previous engine to the Python 3.11
+include list and keep it in browser coverage. Review fresh screenshots in a
+temporary copy so a coverage-only update preserves published captures.
+Leave passing coverage on main without a release. If Tarn breaks, identify
+the first failing engine and report the required compatibility boundary.
 
 ## Prerequisites
 
@@ -61,24 +75,26 @@ python3 -m venv "$TARN_UPGRADE_ROOT/venv"
 TARN_PYTHON="$TARN_UPGRADE_ROOT/venv/bin/python"
 export TARN_TARGET_VERSION TARN_SOURCE_ROOT TARN_UPGRADE_ROOT TARN_PYTHON
 "$TARN_PYTHON" -m pip install "pip>=25.1"
-"$TARN_PYTHON" -m pip install --group release playwright
+"$TARN_PYTHON" -m pip install --group package-checks build playwright
 ~~~
 
 If `python3` is incompatible, select a suitable installed interpreter when
 creating the environment. Do not change the system Python or another project's
 environment. Temporary paths from an earlier AI run are not prerequisites.
 
-Read the current pin and check that the public release decisions are present:
+Read the current requirement and check that the public release decisions are present:
 
 ~~~bash
 "$TARN_PYTHON" - <<'PY'
 from pathlib import Path
 import tomllib
 
+from packaging.requirements import Requirement
+
 project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
-pins = [item for item in project["dependencies"] if item.startswith("zensical==")]
-assert len(pins) == 1, pins
-print("Current engine pin:", pins[0])
+
+(engine,) = [req for req in map(Requirement, project["dependencies"]) if req.name == "zensical"]
+print("Current engine requirement:", engine)
 print("Python requirement:", project["requires-python"])
 review = tomllib.loads(Path("release-review.toml").read_text())["review"]
 print("Release decisions:", review)
@@ -261,18 +277,18 @@ origin information if it differs from the version now checked. For 0.0.73,
 all three partials and the retained MIT licence matched UI 0.0.39 without
 functional changes.
 
-### 4. Update the pin and all current compatibility references
+### 4. Update the verified versions
 
-Edit the exact `zensical==…` dependency in `pyproject.toml`. Keep a single
-verified release unless broader support is separately requested and tested.
+Keep the tested versions separate from the dependency range. A confirmed
+break requires a separate corrective release decision.
 
 Review this file inventory:
 
 | Location | Required review |
 | --- | --- |
-| `pyproject.toml` | Engine pin, Python minimum, classifiers and source-archive inclusions |
+| `pyproject.toml` | Engine requirement, Python minimum, classifiers and source-archive inclusions |
 | `README.md` | Current engine support statement |
-| `docs/reference/configuration.md` | Current pin and verified site-output limitation |
+| `docs/reference/configuration.md` | Current range and verified site-output limitation |
 | `docs/contributing/index.md` | Contributor environment and engine version |
 | `RELEASING.md` | Supported environment, UI attribution and accurate local test evidence |
 | `CHANGELOG.md` | Current unreleased upgrade entry; do not invent a release date |
@@ -325,8 +341,8 @@ Do not change unrelated choices during an engine update. Current decisions are:
 - The own-site tutorial uses linked OS tabs. It does not use code annotations.
 - Fonts come from Google Fonts, with documented self-hosting.
 - Original Tarn material is Apache 2.0; copied MIT material retains its notices.
-- GitHub workflows have no PR triggers or package publication steps. The
-  documentation workflow deploys the main site to GitHub Pages from `main`.
+- Package checks run on pull requests. Preserve existing workflow triggers,
+  permissions and publication controls.
 
 An upstream release adding a feature does not justify enabling it in Tarn.
 
@@ -499,7 +515,7 @@ persistent example preview exists and needs refreshing, build from
 
 Read `.github/workflows/check.yml` and the classifiers in `pyproject.toml`.
 At this baseline, the package matrix covers 3.11–3.15 and the browser job uses
-3.12. Run the package checks on available supported interpreters in separate
+3.15. Run the package checks on available supported interpreters in separate
 environments. Repeat browser checks only when a distinct environment or failure
 needs them.
 
@@ -508,9 +524,9 @@ the release changes Python requirements, dependencies or compatibility-sensitive
 code. A configured CI matrix is not evidence that CI ran.
 
 If CI/workflow files change, validate their syntax and local workflow calls
-with `actionlint` when available. Preserve read-only permissions, pinned action
+with `actionlint` when available. Preserve existing permissions, pinned action
 commits, disabled persisted credentials, path filters, cancellation groups, and
-the absence of PR execution and publication. Do not dispatch CI without the
+the separation of checks and publication. Do not dispatch CI without the
 user's instruction.
 
 Record exact local interpreter and installed dependency versions. Distinguish
@@ -578,7 +594,7 @@ Report the following:
 
 ## Final Result
 
-The requested engine is pinned in metadata and installed in the test environment.
+The exact requested engine and its required UI are installed in the test environment.
 Current compatibility statements name the verified release. Templates agree
 with the inspected upstream UI apart from Tarn's deliberate additions. The
 strict builds, applicable tests, screenshots and final archive checks pass.

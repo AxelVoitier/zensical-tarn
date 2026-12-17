@@ -12,7 +12,7 @@ a step says otherwise.
 
 Start with an existing source checkout. You need Python 3.11 or newer and its
 `venv` module. Tarn installs Zensical from the supported 0.1.x series (`zensical~=0.1.0`).
-Package and browser CI cover every tested engine, currently 0.1.0–0.1.6.
+Package and browser CI cover every tested engine, currently 0.1.0–0.1.7.
 
 Create and activate a virtual environment with the commands for your terminal:
 

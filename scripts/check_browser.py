@@ -21,13 +21,14 @@ import argparse
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from typing import cast
 
 from check_config import make_site, require
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -44,6 +45,14 @@ def main() -> None:
     parser.add_argument('--artifacts', type=Path, default=Path('/tmp/tarn-browser-artifacts'))
     args = parser.parse_args()
     args.artifacts.mkdir(parents=True, exist_ok=True)
+    # UI 0.0.46 replaces the mobile labels with buttons after initialisation.
+    legacy_controls = version('zensical-ui') in {
+        '0.0.41',
+        '0.0.42',
+        '0.0.43',
+        '0.0.44',
+        '0.0.45',
+    }
     results: list[dict[str, object]] = []
     with TemporaryDirectory(prefix='tarn-browser-') as directory:
         root = Path(directory)
@@ -124,8 +133,23 @@ def main() -> None:
                                     page.locator('#__tabbed_1_2').is_checked(),
                                     'Content tabs did not switch',
                                 )
+                                drawer = page.locator(
+                                    '.md-header__button[for="__drawer"]'
+                                    if legacy_controls
+                                    else 'button[data-md-component="drawer"]',
+                                )
                                 if width < 1220:
-                                    page.locator('.md-header__button[for="__drawer"]').click()
+                                    if not legacy_controls:
+                                        sidebar = page.locator('.md-sidebar--primary')
+                                        expect(sidebar).to_have_js_property('inert', value=True)
+                                        drawer.press('Enter')
+                                        expect(drawer).to_have_attribute('aria-expanded', 'true')
+                                        expect(sidebar).to_have_js_property('inert', value=False)
+                                        page.keyboard.press('Escape')
+                                        expect(drawer).to_have_attribute('aria-expanded', 'false')
+                                        expect(sidebar).to_have_js_property('inert', value=True)
+                                        expect(drawer).to_be_focused()
+                                    drawer.click()
                                     require(
                                         page.locator('#__drawer').is_checked(),
                                         'Drawer did not open',
@@ -171,7 +195,7 @@ def main() -> None:
                                 page.locator('.md-content h1').click()
                                 page.keyboard.press('Tab')
                                 focus = page.evaluate(
-                                    '({tag: document.activeElement.tagName, outline: getComputedStyle(document.activeElement).outlineStyle})'
+                                    '({tag: document.activeElement.tagName, outline: getComputedStyle(document.activeElement).outlineStyle})',
                                 )
                                 require(
                                     focus['outline'] != 'none',
@@ -180,8 +204,15 @@ def main() -> None:
                                 # Search is supplied by Zensical; confirm Tarn does not break its trigger.
                                 trigger = page.locator('.md-search__button')
                                 if not trigger.is_visible():
-                                    trigger = page.locator('.md-header__button[for="__search"]')
-                                trigger.click()
+                                    trigger = page.locator(
+                                        '.md-header__button[for="__search"]'
+                                        if legacy_controls
+                                        else 'button[data-md-component="search-toggle"]',
+                                    )
+                                if legacy_controls:
+                                    trigger.click()
+                                else:
+                                    trigger.press('Enter')
                                 query = page.get_by_role('combobox')
                                 query.wait_for(state='visible')
                                 query.fill('task')
@@ -218,7 +249,7 @@ def main() -> None:
                                         'Regression fixture must hide preceding section',
                                     )
                                 if width < 1220:
-                                    page.locator('.md-header__button[for="__drawer"]').click()
+                                    drawer.click()
                                 page.screenshot(
                                     path=str(
                                         args.artifacts / f'{layout}-{scheme}-{width}-about.png',

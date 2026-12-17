@@ -17,8 +17,8 @@ zensical-tarn includes modified copies of three templates from Zensical:
   that notice and licence apply to those files.
   The complete upstream licence is included in LICENSES/zensical-ui.MIT.txt,
   copied verbatim from https://github.com/zensical/ui/blob/v0.0.41/LICENSE.
-  The partial bodies and licence are unchanged in UI v0.0.42–v0.0.45, used
-  by the supported Zensical 0.1.0–0.1.6 releases.
+  The partial bodies and licence are unchanged in UI v0.0.42–v0.0.46, used
+  by the supported Zensical 0.1.0–0.1.7 releases.
 
 Fonts are not bundled. Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono
 are loaded from Google Fonts under the SIL Open Font License 1.1.

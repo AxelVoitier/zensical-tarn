@@ -8,7 +8,7 @@ Use Python 3.11 or newer in a virtual environment. From the repository root:
 
 ```bash
 python -m pip install "pip>=25.1"
-python -m pip install --group release
+python -m pip install --group package-checks build
 python scripts/build_css.py --check
 python -m unittest discover -s tests -v
 python -m build
@@ -132,6 +132,7 @@ The verified engine/UI pairs are:
 | 0.1.3 | 0.0.43 |
 | 0.1.4–0.1.5 | 0.0.44 |
 | 0.1.6 | 0.0.45 |
+| 0.1.7 | 0.0.46 |
 
 The three copied partial bodies match every UI version in this table. The
 retained MIT licence also matches each tagged UI licence. Future patches are
@@ -168,7 +169,10 @@ python scripts/check_browser.py --artifacts browser-artifacts
 The script runs a local HTTP server and checks light/dark appearances at mobile,
 tablet, and desktop widths, drawer opening/closing, keyboard focus, search,
 content tabs, font settings, named palette colours, and project CSS overrides.
-It saves screenshots and a JSON report. External requests are blocked, so these
+With UI 0.0.46 the checks also open the drawer and search by keyboard, verify
+that the closed drawer is inert, and check that Escape returns focus to the
+drawer button. Earlier UIs use clickable labels for mobile controls.
+The script saves screenshots and a JSON report. External requests are blocked, so these
 checks do not establish the appearance of downloaded Google fonts. Use
 `--executable /path/to/chromium` to select an existing Chromium installation.
 
@@ -182,7 +186,7 @@ directory and builds them in strict mode using the installed wheel. It checks
 the actual stylesheet link and copied CSS, four navigation tab attributes,
 the how-to badge, and generated output for package internals.
 
-Zensical 0.1.0–0.1.6 copy theme files into generated sites, including
+Zensical 0.1.0–0.1.7 copy theme files into generated sites, including
 `__init__.py`, `__pycache__/__init__.cpython-<version>.pyc`, and
 `mkdocs_theme.yml`. The check reports these exact known paths for the unmodified
 minimal example and fails on additional Python or YAML files. They are a known
@@ -204,7 +208,7 @@ both this build and Tarn's documentation.
 
 The original investigation used the tagged Zensical 0.0.72 source below.
 The same output limitation and exclusion workaround are verified by the
-installed-wheel checks with every Zensical release from 0.1.0 through 0.1.6:
+installed-wheel checks with every Zensical release from 0.1.0 through 0.1.7:
 
 - [Theme directory discovery](https://github.com/zensical/zensical/blob/v0.0.72/python/zensical/config.py)
   uses the entry point module's `__file__`. Moving files to a normal subpackage
