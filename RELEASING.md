@@ -8,13 +8,20 @@ exact source, upload its archives to TestPyPI, then promote the same files to
 PyPI after review. The maintainer runs each upload command. CI has no package
 upload credentials. Documentation deployment is separate.
 
+## Review dependency updates
+
+Renovate waits seven days before proposing routine dependency updates.
+If the source provides no release date, Renovate cannot confirm the age.
+For documentation Python in `docs.yml` and browser Python in `check.yml`,
+check the release date on [Python.org](https://www.python.org/downloads/)
+and update the pins manually after seven full days if needed.
+
 ## Maintain release-pipeline Python
 
 The installed GitHub release pipeline uses `PYTHON_VERSION` in
 `.github/workflows/build.yml` and `.github/workflows/release.yml`. Update these
 values manually and together. Renovate excludes release Python from automated
-updates. Documentation Python in `docs.yml` and browser Python in `check.yml`
-remain eligible for separate Renovate updates and need their own review.
+updates.
 
 Before changing release Python, check the exact stable version's release date on
 [Python.org](https://www.python.org/downloads/) and require at least seven full

@@ -37,17 +37,9 @@
       "versioningTemplate": "semver"
     }
   ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
   "packageRules": [
-    {
-      "matchPackageNames": [
-        "cyclonedx-bom",
-        "pypi-attestations",
-        "uv",
-        "astral-sh/uv"
-      ],
-      "minimumReleaseAge": "7 days",
-      "internalChecksFilter": "strict"
-    },
     {
       "description": "Limit native Python dependency maintenance to the release-tool project.",
       "matchManagers": [
