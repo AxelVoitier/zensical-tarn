@@ -1,7 +1,7 @@
 [project]
 name = "secure-release-tools"
 version = "0.0.0"
-requires-python = "==3.14.*"
+requires-python = "==3.15.*"
 
 [dependency-groups]
 verify = ["pypi-attestations==0.0.32"]

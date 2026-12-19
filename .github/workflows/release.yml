@@ -25,8 +25,8 @@ defaults:
 
 env:
   # Exact runner pins. Keep in sync with build.yml.
-  PYTHON_VERSION: "3.14.6"
-  UV_VERSION: "0.13.13"
+  PYTHON_VERSION: "3.15.3"
+  UV_VERSION: "0.13.15"
   UV_NO_CONFIG: "1"
 
 jobs:
